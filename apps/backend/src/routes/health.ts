@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { config } from "../config/env.js";
+import { db } from "../lib/db.js";
 
 const startedAt = Date.now();
 
@@ -18,5 +19,6 @@ export async function healthRoutes(app: FastifyInstance): Promise<void> {
       firebase: config.firebaseServiceAccountJson.length > 0,
       llmKey: config.llmApiKey.length > 0,
     },
+    storage: { sqlite: db.open },
   }));
 }
