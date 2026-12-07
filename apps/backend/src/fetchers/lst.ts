@@ -42,11 +42,14 @@ async function jitoProtocolRate(): Promise<number> {
   });
 }
 
-/** Executable market rate: live Jupiter quote, 1 LST -> SOL (lite API, no key needed). */
+/** Executable market rate: live Jupiter quote, 1 LST -> SOL. Keyed host when key present, lite fallback. */
 async function jupiterMarketRate(mint: string): Promise<number> {
   return cached(`jup:market-rate:${mint}`, 60_000, async () => {
+    const host = config.jupiterApiKey ? "https://api.jup.ag" : "https://lite-api.jup.ag";
+    const headers = config.jupiterApiKey ? { "x-api-key": config.jupiterApiKey } : undefined;
     const q = await getJson<{ outAmount: string }>(
-      `https://lite-api.jup.ag/swap/v1/quote?inputMint=${mint}&outputMint=${SOL_MINT}&amount=1000000000`,
+      `${host}/swap/v1/quote?inputMint=${mint}&outputMint=${SOL_MINT}&amount=1000000000`,
+      headers,
     );
     return Number(q.outAmount) / 1e9;
   });
