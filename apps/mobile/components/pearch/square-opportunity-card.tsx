@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native'
-import { GradientCard } from '@/components/ui/gradient-card'
+import { SolidCard } from '@/components/ui/solid-card'
 import { colors, fonts, riskStyles, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
 import { formatBps, formatPct, formatUsd } from '@/utils/format'
@@ -8,7 +8,6 @@ import { formatBps, formatPct, formatUsd } from '@/utils/format'
 interface SquareOpportunityCardProps {
   card: Opportunity
   notional: number
-  top?: boolean
   onPress: () => void
   onPreview: () => void
 }
@@ -21,7 +20,6 @@ function netYearFor(card: Opportunity, notional: number): number | null {
 export function SquareOpportunityCard({
   card,
   notional,
-  top,
   onPress,
   onPreview,
 }: SquareOpportunityCardProps) {
@@ -38,48 +36,43 @@ export function SquareOpportunityCard({
   }
 
   return (
-    <GradientCard
+    <SolidCard
+      compact
       onPress={onPress}
       section={card.section}
-      size="square"
-      style={[
-        styles.card,
-        top ? styles.topCard : null,
-        card.riskTier === 'high' ? styles.highRisk : null,
-      ]}
+      style={[styles.card, card.riskTier === 'high' ? styles.highRisk : null]}
     >
       <View style={styles.topRow}>
-        <View style={[styles.iconWrap, { backgroundColor: palette.soft, borderColor: palette.border }]}>
-          <Ionicons color={palette.hue} name={palette.icon} size={13} />
+        <View style={[styles.iconWrap, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
+          <Ionicons color={palette.solidText} name={palette.icon} size={13} />
         </View>
-        <Text numberOfLines={1} style={[styles.asset, { color: palette.hue }]}>
+        <Text numberOfLines={1} style={[styles.asset, { color: palette.solidText }]}>
           {card.asset}
         </Text>
         <View style={styles.spacer} />
-        <View style={[styles.riskDot, { backgroundColor: risk.soft, borderColor: risk.border }]}>
-          <Ionicons color={risk.color} name={risk.icon} size={12} />
+        <View style={[styles.riskDot, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
+          <Ionicons color={risk.solid} name={risk.icon} size={12} />
         </View>
       </View>
 
       <View style={styles.body}>
-        {top ? <Text style={styles.topLabel}>TOP</Text> : null}
         <View style={styles.amountRow}>
           {netYear !== null ? (
             <>
               <Text style={styles.amount}>{formatUsd(netYear)}</Text>
-              <Text style={styles.perYear}>/yr</Text>
+              <Text style={[styles.perYear, { color: palette.solidMuted }]}>/yr</Text>
             </>
           ) : (
             <Text style={[styles.amount, styles.amountDrop]}>{formatBps(card.netBps)}</Text>
           )}
         </View>
-        <Text numberOfLines={1} style={styles.apy}>
+        <Text numberOfLines={2} style={[styles.apy, { color: palette.solidMuted }]}>
           {isDrop ? `${formatPct(card.apy)} now` : apyText}
         </Text>
       </View>
 
       <View style={styles.bottomRow}>
-        <Text numberOfLines={1} style={styles.protocol}>
+        <Text numberOfLines={1} style={[styles.protocol, { color: palette.solidMuted }]}>
           {card.protocol}
         </Text>
         {hasPreview ? (
@@ -87,22 +80,27 @@ export function SquareOpportunityCard({
             accessibilityLabel={`Preview ${card.asset} swap`}
             hitSlop={10}
             onPress={openPreview}
-            style={styles.arrowButton}
+            style={[styles.arrowButton, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}
           >
-            <Ionicons color={colors.text} name="arrow-forward" size={15} />
+            <Ionicons color={palette.solidText} name="arrow-forward" size={14} />
           </Pressable>
         ) : (
-          <Ionicons color={colors.textDim} name="chevron-forward" size={15} />
+          <Ionicons color={palette.solidMuted} name="chevron-forward" size={15} />
         )}
       </View>
-    </GradientCard>
+    </SolidCard>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { width: '100%' },
-  topCard: { borderColor: colors.positive, borderWidth: 1.5 },
-  highRisk: { borderColor: colors.riskHigh },
+  card: {
+    aspectRatio: 1,
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    width: '100%',
+  },
+  highRisk: { borderColor: colors.lossOnLight, borderWidth: 1.5 },
   topRow: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   iconWrap: {
     alignItems: 'center',
@@ -127,35 +125,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 24,
   },
-  body: { gap: 2, marginTop: 8 },
-  topLabel: {
-    color: colors.positive,
-    fontFamily: fonts.bodySemi,
-    fontSize: 8,
-    letterSpacing: 1.1,
-  },
+  body: { gap: 2, marginTop: 6 },
   amountRow: { alignItems: 'baseline', flexDirection: 'row', gap: 4 },
   amount: {
-    color: colors.positive,
+    color: colors.profitOnLight,
     fontFamily: fonts.display,
-    fontSize: 28,
+    fontSize: 26,
     fontVariant: ['tabular-nums'],
     letterSpacing: -0.8,
   },
-  amountDrop: { color: colors.negative, fontSize: 22 },
-  perYear: { color: colors.textFaint, fontFamily: fonts.bodyMedium, fontSize: 9 },
-  apy: { color: colors.textDim, fontFamily: fonts.bodyMedium, fontSize: 10 },
+  amountDrop: { color: colors.lossOnLight, fontSize: 20 },
+  perYear: { fontFamily: fonts.bodyMedium, fontSize: 9 },
+  apy: { fontFamily: fonts.bodyMedium, fontSize: 10 },
   bottomRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 8,
+    marginTop: 6,
   },
-  protocol: { color: colors.textFaint, flexShrink: 1, fontFamily: fonts.body, fontSize: 9 },
+  protocol: { flexShrink: 1, fontFamily: fonts.body, fontSize: 9 },
   arrowButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.07)',
     borderRadius: 999,
+    borderWidth: 1,
     height: 24,
     justifyContent: 'center',
     width: 24,

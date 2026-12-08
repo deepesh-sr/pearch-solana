@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
 import { SquareOpportunityCard } from '@/components/pearch/square-opportunity-card'
+import { SolidHeroCard } from '@/components/pearch/solid-hero-card'
 import { SkrBonusCard } from '@/components/pearch/skr-bonus-card'
 import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
 import { TransactionPreviewSheet } from '@/components/pearch/transaction-preview-sheet'
@@ -50,6 +51,7 @@ export default function RadarScreen() {
   const { width } = useWindowDimensions()
   const gridGap = 12
   const cardWidth = (width - 44 - gridGap) / 2
+  const contentWidth = cardWidth * 2 + gridGap
 
   const filtered = useMemo(
     () => (filter === 'all' ? cards : cards.filter((card) => card.section === filter)),
@@ -60,14 +62,27 @@ export default function RadarScreen() {
     () => [...filtered].sort((a, b) => (b.netBps ?? -9999) - (a.netBps ?? -9999)),
     [filtered],
   )
-  const gridCards = ranked
-  const topId = ranked.find(
-    (card) => card.riskTier !== 'high' && card.annualizable && (card.netBps ?? 0) > 0,
-  )?.id
+  const hero = useMemo(
+    () =>
+      ranked.find(
+        (card) => card.riskTier !== 'high' && card.annualizable && (card.netBps ?? 0) > 0,
+      ) ?? null,
+    [ranked],
+  )
+  const gridCards = hero ? ranked.filter((card) => card.id !== hero.id) : ranked
 
   const openCard = (card: Opportunity) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     setSelected(card)
+  }
+
+  const previewIfSwap = (card: Opportunity) => {
+    if (card.action?.mintIn && card.action?.mintOut) {
+      setSelected(null)
+      setPreviewCard(card)
+    } else {
+      openCard(card)
+    }
   }
 
   useEffect(() => {
@@ -98,7 +113,7 @@ export default function RadarScreen() {
           <View style={styles.header}>
             <View style={styles.brandRow}>
               <LinearGradient
-                colors={['#5EEAD4', '#7DD3FC', '#A78BFA']}
+                colors={['#EBD7FF', '#DAA4FF', '#BFA2FF']}
                 end={{ x: 1, y: 1 }}
                 start={{ x: 0, y: 0 }}
                 style={styles.logo}
@@ -182,6 +197,15 @@ export default function RadarScreen() {
             />
           </ScrollView>
 
+          {hero ? (
+            <SolidHeroCard
+              card={hero}
+              notional={notional}
+              onPress={() => openCard(hero)}
+              onPreview={() => previewIfSwap(hero)}
+            />
+          ) : null}
+
           {gridCards.length ? (
             <View style={styles.grid}>
               {gridCards.map((card) => (
@@ -190,19 +214,14 @@ export default function RadarScreen() {
                     card={card}
                     notional={notional}
                     onPress={() => openCard(card)}
-                    onPreview={() => {
-                      if (card.action?.mintIn && card.action?.mintOut) {
-                        setPreviewCard(card)
-                      } else {
-                        openCard(card)
-                      }
-                    }}
-                    top={card.id === topId}
+                    onPreview={() => previewIfSwap(card)}
                   />
                 </View>
               ))}
             </View>
-          ) : (
+          ) : null}
+
+          {!hero && !gridCards.length ? (
             <View style={styles.empty}>
               <Ionicons color={colors.textFaint} name="sparkles-outline" size={22} />
               <Text style={styles.emptyTitle}>Nothing new in this section</Text>
@@ -210,12 +229,13 @@ export default function RadarScreen() {
                 Rates move every few minutes. Pull down to refresh.
               </Text>
             </View>
-          )}
+          ) : null}
 
           {skr ? (
             <SkrBonusCard
               skr={skr}
               onPress={() => void Linking.openURL('https://stake.solanamobile.com/')}
+              style={{ width: contentWidth }}
             />
           ) : null}
 

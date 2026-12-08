@@ -15,6 +15,8 @@ export const colors = {
   riskHigh: '#FB7185',
   positive: '#5EEAD4',
   negative: '#FDA4AF',
+  profitOnLight: '#05502A',
+  lossOnLight: '#8F170F',
   white: '#FFFFFF',
 } as const
 
@@ -27,9 +29,26 @@ export interface SectionStyle {
   soft: string
   border: string
   gradient: readonly [string, string, string]
+  /** Solid card background, one color for every card. */
+  solid: string
+  solidText: string
+  solidMuted: string
+  solidBorder: string
+  solidSoft: string
+  solidArc: string
 }
 
-/** Section identity: one hue per section, then shades — never one bold fill. */
+/** One card color for the whole app, chosen to sit between profit green and loss red. */
+const CARD_SOLID = {
+  solid: '#DAA4FF',
+  solidText: '#1D0F33',
+  solidMuted: 'rgba(29,15,51,0.68)',
+  solidBorder: 'rgba(29,15,51,0.18)',
+  solidSoft: 'rgba(255,255,255,0.34)',
+  solidArc: 'rgba(255,255,255,0.18)',
+} as const
+
+/** Section identity: one solid pastel per section, with dark text. */
 export const sections: Record<SectionKey, SectionStyle> = {
   lending: {
     label: 'Lending',
@@ -38,6 +57,7 @@ export const sections: Record<SectionKey, SectionStyle> = {
     soft: 'rgba(45,212,191,0.12)',
     border: 'rgba(45,212,191,0.30)',
     gradient: ['rgba(45,212,191,0.24)', 'rgba(45,212,191,0.07)', 'rgba(8,14,20,0.94)'],
+    ...CARD_SOLID,
   },
   staking: {
     label: 'Staking',
@@ -46,6 +66,7 @@ export const sections: Record<SectionKey, SectionStyle> = {
     soft: 'rgba(167,139,250,0.13)',
     border: 'rgba(167,139,250,0.32)',
     gradient: ['rgba(167,139,250,0.24)', 'rgba(167,139,250,0.07)', 'rgba(10,12,22,0.94)'],
+    ...CARD_SOLID,
   },
   lp: {
     label: 'LP',
@@ -54,6 +75,7 @@ export const sections: Record<SectionKey, SectionStyle> = {
     soft: 'rgba(96,165,250,0.13)',
     border: 'rgba(96,165,250,0.32)',
     gradient: ['rgba(96,165,250,0.24)', 'rgba(96,165,250,0.07)', 'rgba(8,12,22,0.94)'],
+    ...CARD_SOLID,
   },
   rwa: {
     label: 'RWA',
@@ -62,6 +84,7 @@ export const sections: Record<SectionKey, SectionStyle> = {
     soft: 'rgba(244,114,182,0.13)',
     border: 'rgba(244,114,182,0.32)',
     gradient: ['rgba(244,114,182,0.24)', 'rgba(244,114,182,0.07)', 'rgba(18,10,18,0.94)'],
+    ...CARD_SOLID,
   },
   seeker: {
     label: 'Seeker',
@@ -70,6 +93,7 @@ export const sections: Record<SectionKey, SectionStyle> = {
     soft: 'rgba(245,199,106,0.13)',
     border: 'rgba(245,199,106,0.34)',
     gradient: ['rgba(245,199,106,0.24)', 'rgba(245,199,106,0.07)', 'rgba(18,14,8,0.94)'],
+    ...CARD_SOLID,
   },
 }
 
@@ -77,11 +101,19 @@ export type RiskTier = 'low' | 'medium' | 'high'
 
 export const riskStyles: Record<
   RiskTier,
-  { label: string; color: string; soft: string; border: string; icon: keyof typeof Ionicons.glyphMap }
+  {
+    label: string
+    color: string
+    solid: string
+    soft: string
+    border: string
+    icon: keyof typeof Ionicons.glyphMap
+  }
 > = {
   low: {
     label: 'Low risk',
     color: colors.riskLow,
+    solid: '#334155',
     soft: 'rgba(125,211,252,0.12)',
     border: 'rgba(125,211,252,0.30)',
     icon: 'shield-checkmark-outline',
@@ -89,6 +121,7 @@ export const riskStyles: Record<
   medium: {
     label: 'Watch',
     color: colors.riskMed,
+    solid: '#7A3305',
     soft: 'rgba(251,191,36,0.12)',
     border: 'rgba(251,191,36,0.32)',
     icon: 'alert-circle-outline',
@@ -96,6 +129,7 @@ export const riskStyles: Record<
   high: {
     label: 'High risk',
     color: colors.riskHigh,
+    solid: colors.lossOnLight,
     soft: 'rgba(251,113,133,0.12)',
     border: 'rgba(251,113,133,0.34)',
     icon: 'warning-outline',

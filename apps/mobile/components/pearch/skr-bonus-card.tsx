@@ -1,42 +1,51 @@
 import { Ionicons } from '@expo/vector-icons'
-import { StyleSheet, Text, View } from 'react-native'
-import { GradientCard } from '@/components/ui/gradient-card'
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { SolidCard } from '@/components/ui/solid-card'
 import type { SkrStaking } from '@/data/types'
-import { colors, fonts } from '@/theme/tokens'
+import { colors, fonts, sections } from '@/theme/tokens'
 import { formatUsd } from '@/utils/format'
 
 interface SkrBonusCardProps {
   skr: SkrStaking
   onPress: () => void
+  style?: StyleProp<ViewStyle>
 }
 
-export function SkrBonusCard({ skr, onPress }: SkrBonusCardProps) {
+export function SkrBonusCard({ skr, onPress, style }: SkrBonusCardProps) {
+  const palette = sections.seeker
   const apy = skr.apy !== null ? `${skr.apy.toFixed(1)}%` : '-'
   const price = skr.priceUsd !== null ? formatUsd(skr.priceUsd, { decimals: 4 }) : '-'
   const change = skr.change24hPct
 
   return (
-    <GradientCard onPress={onPress} section="seeker" size="medium" style={styles.card}>
+    <SolidCard onPress={onPress} section="seeker" style={[styles.card, style]}>
       <View style={styles.topRow}>
         <View style={styles.labelRow}>
-          <Ionicons color="#F5C76A" name="sparkles-outline" size={13} />
-          <Text style={styles.label}>SEEKER BONUS</Text>
+          <Ionicons color={palette.solidText} name="sparkles-outline" size={13} />
+          <Text style={[styles.label, { color: palette.solidText }]}>SEEKER BONUS</Text>
         </View>
-        <Text style={styles.source}>CoinGecko + Solana Mobile</Text>
+        <Text numberOfLines={1} style={[styles.source, { color: palette.solidMuted }]}>
+          CoinGecko + SKR
+        </Text>
       </View>
 
       <View style={styles.mainRow}>
         <View style={styles.left}>
-          <Text style={styles.title}>SKR staking</Text>
+          <Text style={[styles.title, { color: palette.solidText }]}>SKR staking</Text>
           <View style={styles.apyRow}>
-            <Text style={styles.apy}>{apy}</Text>
-            <Text style={styles.apyLabel}>APY in SKR</Text>
+            <Text style={[styles.apy, { color: palette.solidText }]}>{apy}</Text>
+            <Text style={[styles.apyLabel, { color: palette.solidMuted }]}>APY in SKR</Text>
           </View>
         </View>
         <View style={styles.right}>
-          <Text style={styles.price}>{price}</Text>
+          <Text style={[styles.price, { color: palette.solidText }]}>{price}</Text>
           {change !== null ? (
-            <Text style={[styles.change, { color: change >= 0 ? colors.positive : colors.negative }]}>
+            <Text
+              style={[
+                styles.change,
+                { color: change >= 0 ? colors.profitOnLight : colors.lossOnLight },
+              ]}
+            >
               {change >= 0 ? '+' : ''}
               {change.toFixed(2)}% 24h
             </Text>
@@ -45,21 +54,41 @@ export function SkrBonusCard({ skr, onPress }: SkrBonusCardProps) {
       </View>
 
       <View style={styles.riskRow}>
-        <Text style={styles.riskPill}>Paid in SKR</Text>
-        <Text style={styles.riskPill}>Price risk</Text>
-        <Text style={styles.riskPill}>48h cooldown</Text>
+        {['Paid in SKR', 'Price risk', '48h cooldown'].map((label) => (
+          <Text
+            key={label}
+            style={[
+              styles.riskPill,
+              {
+                backgroundColor: palette.solidSoft,
+                borderColor: palette.solidBorder,
+                color: palette.solidMuted,
+              },
+            ]}
+          >
+            {label}
+          </Text>
+        ))}
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>Inflation-funded, not USD yield</Text>
-        <Ionicons color="#F5C76A" name="arrow-forward" size={15} />
+        <Text style={[styles.footerText, { color: palette.solidMuted }]}>
+          Inflation-funded, not USD yield
+        </Text>
+        <Ionicons color={palette.solidText} name="arrow-forward" size={15} />
       </View>
-    </GradientCard>
+    </SolidCard>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { minHeight: 178, gap: 10 },
+  card: {
+    gap: 10,
+    minHeight: 168,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    width: '100%',
+  },
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -72,7 +101,7 @@ const styles = StyleSheet.create({
     fontSize: 9,
     letterSpacing: 1.2,
   },
-  source: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 8 },
+  source: { flexShrink: 1, fontFamily: fonts.body, fontSize: 8, textAlign: 'right' },
   mainRow: {
     alignItems: 'flex-end',
     flexDirection: 'row',
