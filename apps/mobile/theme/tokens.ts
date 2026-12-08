@@ -12,6 +12,7 @@ export const colors = {
   lineStrong: 'rgba(255,255,255,0.16)',
   riskLow: '#7DD3FC',
   riskMed: '#FBBF24',
+  riskMedOnLight: '#7A3305',
   riskHigh: '#FB7185',
   positive: '#5EEAD4',
   negative: '#FDA4AF',
@@ -36,65 +37,84 @@ export interface SectionStyle {
   solidBorder: string
   solidSoft: string
   solidArc: string
+  solidProfit: string
+  solidLoss: string
+  solidRiskLow: string
+  solidRiskMedium: string
+  solidRiskHigh: string
 }
 
-/** One card color for the whole app, chosen to sit between profit green and loss red. */
-const CARD_SOLID = {
-  solid: '#DAA4FF',
-  solidText: '#1D0F33',
-  solidMuted: 'rgba(29,15,51,0.68)',
-  solidBorder: 'rgba(29,15,51,0.18)',
-  solidSoft: 'rgba(255,255,255,0.34)',
-  solidArc: 'rgba(255,255,255,0.18)',
+/** One card color for the whole app: royal blue, white text, mint profit, salmon loss. */
+export const cardSurface = {
+  solid: '#4460EE',
+  solidText: '#FFFFFF',
+  solidMuted: 'rgba(255,255,255,0.80)',
+  solidBorder: 'rgba(255,255,255,0.20)',
+  solidSoft: 'rgba(255,255,255,0.16)',
+  solidArc: 'rgba(255,255,255,0.13)',
+  solidProfit: '#B9F8DC',
+  solidLoss: '#FFC2BB',
+  solidRiskLow: '#BFEFFF',
+  solidRiskMedium: '#FFE08A',
+  solidRiskHigh: '#FFC2BB',
 } as const
+
+const CARD_SOLID = cardSurface
 
 /** Section identity: one solid pastel per section, with dark text. */
 export const sections: Record<SectionKey, SectionStyle> = {
   lending: {
     label: 'Lending',
     icon: 'wallet-outline',
-    hue: '#2DD4BF',
-    soft: 'rgba(45,212,191,0.12)',
-    border: 'rgba(45,212,191,0.30)',
+    hue: '#A9C0FF',
+    soft: 'rgba(169,192,255,0.14)',
+    border: 'rgba(169,192,255,0.34)',
     gradient: ['rgba(45,212,191,0.24)', 'rgba(45,212,191,0.07)', 'rgba(8,14,20,0.94)'],
     ...CARD_SOLID,
   },
   staking: {
     label: 'Staking',
     icon: 'layers-outline',
-    hue: '#A78BFA',
-    soft: 'rgba(167,139,250,0.13)',
-    border: 'rgba(167,139,250,0.32)',
+    hue: '#A9C0FF',
+    soft: 'rgba(169,192,255,0.14)',
+    border: 'rgba(169,192,255,0.34)',
     gradient: ['rgba(167,139,250,0.24)', 'rgba(167,139,250,0.07)', 'rgba(10,12,22,0.94)'],
     ...CARD_SOLID,
   },
   lp: {
     label: 'LP',
     icon: 'water-outline',
-    hue: '#60A5FA',
-    soft: 'rgba(96,165,250,0.13)',
-    border: 'rgba(96,165,250,0.32)',
+    hue: '#A9C0FF',
+    soft: 'rgba(169,192,255,0.14)',
+    border: 'rgba(169,192,255,0.34)',
     gradient: ['rgba(96,165,250,0.24)', 'rgba(96,165,250,0.07)', 'rgba(8,12,22,0.94)'],
     ...CARD_SOLID,
   },
   rwa: {
     label: 'RWA',
     icon: 'business-outline',
-    hue: '#F472B6',
-    soft: 'rgba(244,114,182,0.13)',
-    border: 'rgba(244,114,182,0.32)',
+    hue: '#A9C0FF',
+    soft: 'rgba(169,192,255,0.14)',
+    border: 'rgba(169,192,255,0.34)',
     gradient: ['rgba(244,114,182,0.24)', 'rgba(244,114,182,0.07)', 'rgba(18,10,18,0.94)'],
     ...CARD_SOLID,
   },
   seeker: {
     label: 'Seeker',
     icon: 'sparkles-outline',
-    hue: '#F5C76A',
-    soft: 'rgba(245,199,106,0.13)',
-    border: 'rgba(245,199,106,0.34)',
+    hue: '#A9C0FF',
+    soft: 'rgba(169,192,255,0.14)',
+    border: 'rgba(169,192,255,0.34)',
     gradient: ['rgba(245,199,106,0.24)', 'rgba(245,199,106,0.07)', 'rgba(18,14,8,0.94)'],
     ...CARD_SOLID,
   },
+}
+
+/** Risk color that reads on the solid card surface. */
+export function riskColorOnCard(tier: RiskTier): string {
+  if (tier === 'high') return cardSurface.solidRiskHigh
+  if (tier === 'medium') return cardSurface.solidRiskMedium
+  return cardSurface.solidRiskLow
 }
 
 export type RiskTier = 'low' | 'medium' | 'high'

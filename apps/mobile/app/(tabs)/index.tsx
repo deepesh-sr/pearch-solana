@@ -113,7 +113,7 @@ export default function RadarScreen() {
           <View style={styles.header}>
             <View style={styles.brandRow}>
               <LinearGradient
-                colors={['#EBD7FF', '#DAA4FF', '#BFA2FF']}
+                colors={['#DCE4FF', '#9DB2FF', '#4460EE']}
                 end={{ x: 1, y: 1 }}
                 start={{ x: 0, y: 0 }}
                 style={styles.logo}
@@ -245,7 +245,7 @@ export default function RadarScreen() {
               style={({ pressed }) => [styles.pulseCard, pressed ? styles.pressed : null]}
             >
               <View style={styles.pulseTop}>
-                <Ionicons color={colors.positive} name="sparkles-outline" size={13} />
+                <Ionicons color="#A9C0FF" name="sparkles-outline" size={13} />
                 <Text style={styles.pulseLabel}>MARKET PULSE</Text>
                 <View style={styles.statusSpacer} />
                 <Text style={styles.marketSource}>CoinGecko</Text>
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     width: 34,
   },
   logoText: {
-    color: '#061018',
+    color: '#08122E',
     fontFamily: fonts.display,
     fontSize: 20,
     marginTop: -1,
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   pulseMore: {
-    color: colors.positive,
+    color: '#A9C0FF',
     fontFamily: fonts.bodySemi,
     fontSize: 10,
     marginTop: 1,

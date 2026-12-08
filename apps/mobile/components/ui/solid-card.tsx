@@ -16,7 +16,7 @@ export function SolidCard({ children, section, onPress, style, compact }: SolidC
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
-      android_ripple={{ color: 'rgba(29,15,51,0.10)' }}
+      android_ripple={{ color: 'rgba(255,255,255,0.10)' }}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [

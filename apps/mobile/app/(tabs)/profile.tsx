@@ -87,14 +87,14 @@ export default function ProfileScreen() {
           </View>
 
           <LinearGradient
-            colors={['rgba(94,234,212,0.18)', 'rgba(167,139,250,0.14)', 'rgba(15,22,32,0.96)']}
+            colors={['rgba(68,96,238,0.24)', 'rgba(122,140,255,0.12)', 'rgba(15,22,32,0.96)']}
             end={{ x: 1, y: 1 }}
             start={{ x: 0, y: 0 }}
             style={styles.profileCard}
           >
             <View style={styles.avatarRing}>
               <LinearGradient
-                colors={['#5EEAD4', '#7DD3FC', '#A78BFA']}
+                colors={['#DCE4FF', '#9DB2FF', '#4460EE']}
                 end={{ x: 1, y: 1 }}
                 start={{ x: 0, y: 0 }}
                 style={styles.avatar}
@@ -138,8 +138,8 @@ export default function ProfileScreen() {
                 right={
                   <Switch
                     onValueChange={setAlerts}
-                    thumbColor={alerts ? colors.positive : colors.textFaint}
-                    trackColor={{ false: 'rgba(255,255,255,0.12)', true: 'rgba(94,234,212,0.32)' }}
+                    thumbColor={alerts ? '#9DB2FF' : colors.textFaint}
+                    trackColor={{ false: 'rgba(255,255,255,0.12)', true: 'rgba(122,140,255,0.34)' }}
                     value={alerts}
                   />
                 }
@@ -254,8 +254,8 @@ const styles = StyleSheet.create({
   profileSub: { color: colors.textDim, fontFamily: fonts.body, fontSize: 11, marginTop: 2 },
   connectedBadge: {
     alignItems: 'center',
-    backgroundColor: 'rgba(94,234,212,0.10)',
-    borderColor: 'rgba(94,234,212,0.28)',
+    backgroundColor: 'rgba(122,140,255,0.14)',
+    borderColor: 'rgba(122,140,255,0.34)',
     borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
-  connectedDot: { backgroundColor: colors.positive, borderRadius: 999, height: 5, width: 5 },
-  connectedText: { color: colors.positive, fontFamily: fonts.bodySemi, fontSize: 8, letterSpacing: 0.8 },
+  connectedDot: { backgroundColor: '#9DB2FF', borderRadius: 999, height: 5, width: 5 },
+  connectedText: { color: '#9DB2FF', fontFamily: fonts.bodySemi, fontSize: 8, letterSpacing: 0.8 },
   walletHint: {
     color: colors.textFaint,
     fontFamily: fonts.body,
@@ -307,15 +307,15 @@ const styles = StyleSheet.create({
   rowValue: { color: colors.textDim, fontFamily: fonts.body, fontSize: 11 },
   pressed: { opacity: 0.72 },
   testButton: {
-    backgroundColor: 'rgba(94,234,212,0.10)',
-    borderColor: 'rgba(94,234,212,0.28)',
+    backgroundColor: 'rgba(122,140,255,0.14)',
+    borderColor: 'rgba(122,140,255,0.34)',
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   testButtonText: {
-    color: colors.positive,
+    color: '#9DB2FF',
     fontFamily: fonts.bodySemi,
     fontSize: 10,
   },

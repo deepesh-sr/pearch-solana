@@ -43,7 +43,7 @@ export function SkrBonusCard({ skr, onPress, style }: SkrBonusCardProps) {
             <Text
               style={[
                 styles.change,
-                { color: change >= 0 ? colors.profitOnLight : colors.lossOnLight },
+                { color: change >= 0 ? palette.solidProfit : palette.solidLoss },
               ]}
             >
               {change >= 0 ? '+' : ''}

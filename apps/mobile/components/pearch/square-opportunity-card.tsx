@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native'
 import { SolidCard } from '@/components/ui/solid-card'
-import { colors, fonts, riskStyles, sections } from '@/theme/tokens'
+import { fonts, riskColorOnCard, riskStyles, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
 import { formatBps, formatPct, formatUsd } from '@/utils/format'
 
@@ -25,6 +25,7 @@ export function SquareOpportunityCard({
 }: SquareOpportunityCardProps) {
   const palette = sections[card.section]
   const risk = riskStyles[card.riskTier]
+  const riskColor = riskColorOnCard(card.riskTier)
   const netYear = netYearFor(card, notional)
   const isDrop = card.kind === 'money_alert' && !card.annualizable
   const hasPreview = Boolean(card.action?.mintIn && card.action?.mintOut)
@@ -51,7 +52,7 @@ export function SquareOpportunityCard({
         </Text>
         <View style={styles.spacer} />
         <View style={[styles.riskDot, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
-          <Ionicons color={risk.solid} name={risk.icon} size={12} />
+          <Ionicons color={riskColor} name={risk.icon} size={12} />
         </View>
       </View>
 
@@ -59,11 +60,11 @@ export function SquareOpportunityCard({
         <View style={styles.amountRow}>
           {netYear !== null ? (
             <>
-              <Text style={styles.amount}>{formatUsd(netYear)}</Text>
+              <Text style={[styles.amount, { color: palette.solidProfit }]}>{formatUsd(netYear)}</Text>
               <Text style={[styles.perYear, { color: palette.solidMuted }]}>/yr</Text>
             </>
           ) : (
-            <Text style={[styles.amount, styles.amountDrop]}>{formatBps(card.netBps)}</Text>
+            <Text style={[styles.amount, styles.amountDrop, { color: palette.solidLoss }]}>{formatBps(card.netBps)}</Text>
           )}
         </View>
         <Text numberOfLines={2} style={[styles.apy, { color: palette.solidMuted }]}>
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     width: '100%',
   },
-  highRisk: { borderColor: colors.lossOnLight, borderWidth: 1.5 },
+  highRisk: { borderColor: '#FFC2BB', borderWidth: 1.5 },
   topRow: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   iconWrap: {
     alignItems: 'center',
@@ -128,13 +129,12 @@ const styles = StyleSheet.create({
   body: { gap: 2, marginTop: 6 },
   amountRow: { alignItems: 'baseline', flexDirection: 'row', gap: 4 },
   amount: {
-    color: colors.profitOnLight,
     fontFamily: fonts.display,
     fontSize: 26,
     fontVariant: ['tabular-nums'],
     letterSpacing: -0.8,
   },
-  amountDrop: { color: colors.lossOnLight, fontSize: 20 },
+  amountDrop: { fontSize: 20 },
   perYear: { fontFamily: fonts.bodyMedium, fontSize: 9 },
   apy: { fontFamily: fonts.bodyMedium, fontSize: 10 },
   bottomRow: {

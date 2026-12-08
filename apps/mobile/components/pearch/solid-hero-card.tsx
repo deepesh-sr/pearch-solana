@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native'
 import { SolidCard } from '@/components/ui/solid-card'
-import { colors, fonts, riskStyles, sections } from '@/theme/tokens'
+import { colors, fonts, riskColorOnCard, riskStyles, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
 import { formatPct, formatUsd } from '@/utils/format'
 
@@ -19,6 +19,7 @@ function netYearFor(card: Opportunity, notional: number): number {
 export function SolidHeroCard({ card, notional, onPress, onPreview }: SolidHeroCardProps) {
   const palette = sections[card.section]
   const risk = riskStyles[card.riskTier]
+  const riskColor = riskColorOnCard(card.riskTier)
   const netYear = netYearFor(card, notional)
   const hasPreview = Boolean(card.action?.mintIn && card.action?.mintOut)
 
@@ -36,8 +37,8 @@ export function SolidHeroCard({ card, notional, onPress, onPreview }: SolidHeroC
         <Text style={[styles.kicker, { color: palette.solidMuted }]}>TOP OPPORTUNITY</Text>
         <View style={styles.spacer} />
         <View style={[styles.riskChip, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
-          <Ionicons color={risk.solid} name={risk.icon} size={12} />
-          <Text style={[styles.riskText, { color: risk.solid }]}>{risk.label}</Text>
+          <Ionicons color={riskColor} name={risk.icon} size={12} />
+          <Text style={[styles.riskText, { color: riskColor }]}>{risk.label}</Text>
         </View>
       </View>
 
@@ -46,7 +47,7 @@ export function SolidHeroCard({ card, notional, onPress, onPreview }: SolidHeroC
       </Text>
 
       <View style={styles.amountRow}>
-        <Text style={[styles.amount, { color: colors.profitOnLight }]}>{formatUsd(netYear)}</Text>
+        <Text style={[styles.amount, { color: palette.solidProfit }]}>{formatUsd(netYear)}</Text>
         <Text style={[styles.perYear, { color: palette.solidMuted }]}>/year</Text>
         <View style={styles.spacer} />
         <Text style={[styles.apy, { color: palette.solidMuted }]}>

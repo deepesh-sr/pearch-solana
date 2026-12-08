@@ -48,19 +48,19 @@ export function AuroraBackground() {
       <LinearGradient colors={['#06080C', '#0A1018', '#06080C']} style={StyleSheet.absoluteFill} />
       <Animated.View style={[styles.blob, styles.tealBlob, teal]}>
         <LinearGradient
-          colors={['rgba(68,96,238,0.24)', 'rgba(68,96,238,0.05)', 'rgba(68,96,238,0)']}
+          colors={['rgba(68,96,238,0.30)', 'rgba(68,96,238,0.07)', 'rgba(68,96,238,0)']}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
       <Animated.View style={[styles.blob, styles.violetBlob, violet]}>
         <LinearGradient
-          colors={['rgba(218,164,255,0.22)', 'rgba(218,164,255,0.05)', 'rgba(218,164,255,0)']}
+          colors={['rgba(122,140,255,0.18)', 'rgba(122,140,255,0.04)', 'rgba(122,140,255,0)']}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
       <Animated.View style={[styles.blob, styles.blueBlob, blue]}>
         <LinearGradient
-          colors={['rgba(218,164,255,0.12)', 'rgba(218,164,255,0.02)', 'rgba(218,164,255,0)']}
+          colors={['rgba(68,96,238,0.12)', 'rgba(68,96,238,0.02)', 'rgba(68,96,238,0)']}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>

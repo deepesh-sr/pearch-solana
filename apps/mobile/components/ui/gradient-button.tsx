@@ -12,7 +12,7 @@ interface GradientButtonProps {
   compact?: boolean
 }
 
-/** Brand gradient: teal → violet. Dark text keeps contrast on the bright end. */
+/** Brand gradient: royal blue. White text for contrast on every stop. */
 export function GradientButton({ label, onPress, icon, disabled, compact }: GradientButtonProps) {
   return (
     <Pressable
@@ -22,12 +22,12 @@ export function GradientButton({ label, onPress, icon, disabled, compact }: Grad
       style={({ pressed }) => [styles.wrap, pressed ? styles.pressed : null, disabled ? styles.disabled : null]}
     >
       <LinearGradient
-        colors={['#5EEAD4', '#7DD3FC', '#A78BFA']}
+        colors={['#7D93FF', '#4460EE', '#344BD6']}
         end={{ x: 1, y: 1 }}
         start={{ x: 0, y: 0 }}
         style={[styles.fill, compact ? styles.compact : null]}
       >
-        {icon ? <Ionicons color="#061018" name={icon} size={17} /> : null}
+        {icon ? <Ionicons color="#FFFFFF" name={icon} size={17} /> : null}
         <Text style={styles.label}>{label}</Text>
       </LinearGradient>
     </Pressable>
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   label: {
-    color: '#061018',
+    color: '#FFFFFF',
     fontFamily: fonts.bodySemi,
     fontSize: 14,
     letterSpacing: 0.1,
