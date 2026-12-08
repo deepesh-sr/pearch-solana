@@ -9,6 +9,12 @@ export const DEMO_MARKET: MarketSnapshot = {
   solInr: 5584.82,
   change24hPct: -2.64,
   updatedAt: iso(-2 * 60 * 1000),
+  // Captured from the live backend on Dec 8, 2026.
+  risk30d: {
+    volatility30d: 0.7637,
+    maxDrawdown30d: -0.3624,
+    source: 'coingecko market_chart 30d daily means',
+  },
 }
 
 export const DEMO_INSIGHTS = [
