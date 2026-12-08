@@ -2,6 +2,7 @@ import type { FetchError, RateSnapshot, RatesResponse } from "@pearch/shared";
 import { fetchKaminoRates } from "../fetchers/kamino.js";
 import { fetchMarginfiRates } from "../fetchers/marginfi.js";
 import { fetchLstRates } from "../fetchers/lst.js";
+import { fetchJupiterLendRates } from "../fetchers/jupiter-lend.js";
 import { CG_ATTRIBUTION } from "../fetchers/coingecko.js";
 import { cached } from "../lib/cache.js";
 import { insertRates } from "../lib/db.js";
@@ -13,18 +14,19 @@ const safe = (p: Promise<FetchResult>, name: string): Promise<FetchResult> =>
   p.catch((e: unknown) => ({ rates: [], errors: [{ source: name, message: String(e) }] }));
 
 async function aggregateRates(): Promise<RatesResponse> {
-  const [kamino, marginfi, lst] = await Promise.all([
+  const [kamino, marginfi, jupiterlend, lst] = await Promise.all([
     safe(fetchKaminoRates(), "kamino"),
     safe(fetchMarginfiRates(), "marginfi"),
+    safe(fetchJupiterLendRates(), "jupiterlend"),
     safe(fetchLstRates(), "lst"),
   ]);
-  const rates = [...kamino.rates, ...marginfi.rates, ...lst.rates];
+  const rates = [...kamino.rates, ...marginfi.rates, ...jupiterlend.rates, ...lst.rates];
   insertRates(rates); // persist every fresh aggregate → realized history + charts
   return {
     count: rates.length,
     fetchedAt: new Date().toISOString(),
     rates,
-    errors: [...kamino.errors, ...marginfi.errors, ...lst.errors],
+    errors: [...kamino.errors, ...marginfi.errors, ...jupiterlend.errors, ...lst.errors],
     attribution: CG_ATTRIBUTION,
     notes: [
       "LST apy30d = CoinGecko 30d market-price ratio vs SOL, annualized (includes depeg moves).",
@@ -32,6 +34,7 @@ async function aggregateRates(): Promise<RatesResponse> {
       "Kamino apy30d = mean of official daily history buckets; MarginFi history accumulates in SQLite.",
       "INF pool concentration: ~94% in one LST (sctmSOL) per Oct 2026 on-chain audit — risk context.",
       "MarginFi rates via p0-ts-sdk (official successor of the deprecated marginfi SDK).",
+      "Jupiter Lend apy = totalRate / 10000; totalRate includes reward APY.",
     ],
   };
 }

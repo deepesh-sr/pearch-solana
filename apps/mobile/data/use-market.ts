@@ -15,6 +15,7 @@ const LSTS = [
   { id: 'msol', symbol: 'mSOL', name: 'Marinade' },
   { id: 'jito-staked-sol', symbol: 'jitoSOL', name: 'Jito' },
   { id: 'socean-staked-sol', symbol: 'INF', name: 'Sanctum' },
+  { id: 'jupiter-staked-sol', symbol: 'JupSOL', name: 'Jupiter' },
 ]
 
 const PRICE_IDS = ['solana', ...LSTS.map((item) => item.id)]

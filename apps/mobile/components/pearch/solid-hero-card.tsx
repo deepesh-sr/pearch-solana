@@ -26,24 +26,31 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
   const hasPreview = Boolean(card.action?.mintIn && card.action?.mintOut)
   const amountText = isLoss ? formatBps(card.netBps) : formatUsd(netYear)
   const pegMatch = card.subtitle.match(/([\d.]+%)/)
+  const isPeg =
+    card.subtitle.toLowerCase().includes('peg') ||
+    card.title.toLowerCase().includes('redeem value')
   const bpsText =
     card.netBps === null ? '-' : `${card.netBps > 0 ? '+' : ''}${Math.round(card.netBps)}`
   const badgeValue =
     card.apy !== null
       ? formatPct(card.apy)
-      : card.kind === 'yield_switch'
-        ? bpsText
-        : card.kind === 'money_alert'
-          ? '-'
-          : pegMatch?.[1] ?? '-'
+      : isPeg
+        ? pegMatch?.[1] ?? bpsText
+        : card.kind === 'yield_switch'
+          ? bpsText
+          : '-'
   const badgeLabel =
     card.apy !== null
       ? isLoss
         ? 'now'
         : 'APY'
-      : card.kind === 'yield_switch'
-        ? 'BPS'
-        : 'DISC'
+      : isPeg
+        ? pegMatch
+          ? 'DISC'
+          : 'BPS'
+        : card.kind === 'yield_switch'
+          ? 'BPS'
+          : 'DISC'
 
   const openPreview = (event: GestureResponderEvent) => {
     event.stopPropagation?.()

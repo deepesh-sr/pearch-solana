@@ -16,8 +16,8 @@ export function apiBase(): string {
   return `http://${host}:8080`
 }
 
-const LENDING = new Set(['kamino', 'marginfi'])
-const STAKING = new Set(['marinade', 'jito', 'sanctum'])
+const LENDING = new Set(['kamino', 'marginfi', 'jupiterlend'])
+const STAKING = new Set(['marinade', 'jito', 'sanctum', 'jupiter'])
 
 const PROTOCOL_NAMES: Record<string, string> = {
   kamino: 'Kamino',
@@ -25,6 +25,8 @@ const PROTOCOL_NAMES: Record<string, string> = {
   marinade: 'Marinade',
   jito: 'Jito',
   sanctum: 'Sanctum',
+  jupiter: 'Jupiter',
+  jupiterlend: 'Jupiter Lend',
 }
 
 function protocolName(protocol: string | undefined): string {
@@ -62,6 +64,7 @@ function friendlySource(source: string): string {
   if (s.includes('coingecko')) return 'CoinGecko'
   if (s.includes('kamino.finance')) return 'Kamino API'
   if (s.includes('p0-ts-sdk') || s.includes('marginfi')) return 'MarginFi on-chain'
+  if (s.includes('jupiter lend')) return 'Jupiter Lend API'
   if (s.includes('jupiter')) return 'Jupiter quote'
   if (s.includes('marinade state')) return 'Marinade state'
   if (s.includes('stake pool') || s.includes('infinity pool') || s.includes('rpc')) return 'Solana on-chain'

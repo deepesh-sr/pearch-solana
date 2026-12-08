@@ -40,7 +40,7 @@ Mobile phases: `../milestone-mobile.md` · design system in `apps/mobile/theme/t
 
 ## Data sources
 
-CoinGecko (prices, OHLCV, insights, wallet PnL) · Kamino + MarginFi (lending rates) ·
+CoinGecko (prices, OHLCV, insights, wallet PnL) · Kamino + MarginFi + Jupiter Lend (lending rates) ·
 Marinade / Jito / Sanctum (LST rates) · Jupiter (swap quotes + txs) · Solana RPC (`simulateTransaction`).
 **All API keys live on the backend only — never in the APK.**
 
