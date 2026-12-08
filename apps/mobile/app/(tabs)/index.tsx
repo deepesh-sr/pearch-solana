@@ -56,7 +56,7 @@ export default function RadarScreen() {
     () => [...filtered].sort((a, b) => (b.netBps ?? -9999) - (a.netBps ?? -9999)),
     [filtered],
   )
-  const gridCards = ranked.slice(0, 6)
+  const gridCards = ranked
   const topId = ranked.find(
     (card) => card.riskTier !== 'high' && card.annualizable && (card.netBps ?? 0) > 0,
   )?.id
