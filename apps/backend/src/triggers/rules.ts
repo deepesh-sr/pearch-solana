@@ -112,11 +112,11 @@ function rateDropCards(rates: RateSnapshot[]): OpportunityCard[] {
       baseCard(
         CARD_KINDS.moneyAlert,
         `rate-drop:${r.protocol}:${r.asset}`,
-        `${r.protocol} ${r.asset} rate fell: ${pct(r.apy)} now vs ${pct(r.apy30d)} 30d avg (−${dropBps} bps)`,
-        `If you deposit ${r.asset} in ${r.protocol}, you now earn ~${dropBps} bps less than the last 30-day average. Rates float with borrowing demand — check alternatives before moving.`,
+        `${r.protocol} ${r.asset} rate fell: ${pct(r.apy)} now vs ${pct(r.apy30d)} 30d avg (-${dropBps} bps)`,
+        `If you deposit ${r.asset} in ${r.protocol}, you now earn ~${dropBps} bps less than the last 30-day average. Rates float with borrowing demand, so check alternatives before moving.`,
         r,
         null,
-        null,
+        -dropBps,
         { type: "info", description: `Review ${r.asset} deposit in ${r.protocol}`, asset: r.asset },
       ),
     );

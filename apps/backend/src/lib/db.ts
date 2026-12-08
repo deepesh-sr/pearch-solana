@@ -219,3 +219,23 @@ export function getCardById(id: string): OpportunityCard | null {
     | undefined;
   return row ? (JSON.parse(row.payload) as OpportunityCard) : null;
 }
+
+/**
+ * Expire global cards that are no longer candidates. This prevents a stale
+ * "rate fell" card from staying on screen after the rate recovers.
+ */
+export function expireStaleCards(activeDedupeKeys: string[]): number {
+  const now = new Date().toISOString();
+  if (!activeDedupeKeys.length) {
+    return db
+      .prepare(`UPDATE cards SET expires_at = ? WHERE expires_at > ? AND wallet IS NULL`)
+      .run(now, now).changes;
+  }
+  const placeholders = activeDedupeKeys.map(() => "?").join(",");
+  return db
+    .prepare(
+      `UPDATE cards SET expires_at = ?
+       WHERE expires_at > ? AND wallet IS NULL AND dedupe_key NOT IN (${placeholders})`,
+    )
+    .run(now, now, ...activeDedupeKeys).changes;
+}
