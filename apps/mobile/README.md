@@ -44,6 +44,12 @@ data/                    API mapping + demo fallback
 - Sample-wallet preview works without funds; signing requires the user wallet.
 - Stale previews are rejected after 30s.
 
+## Seeker bonus (M7)
+
+- `GET /skr` returns live SKR staking APY from the official portal plus SKR price from CoinGecko.
+- Card shows APY in SKR, not USD, with price risk, inflation-funded and 48h cooldown labels.
+- Tapping opens the official staking portal.
+
 ## Design rules (locked)
 
 - Size by expected **USD/year**, 6 equal squares in a 2x3 grid. High risk never gets `TOP`.

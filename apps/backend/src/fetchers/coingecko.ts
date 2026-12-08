@@ -105,6 +105,30 @@ export async function fetchMarketSnapshot(): Promise<MarketSnapshot> {
   });
 }
 
+interface CoinPriceWithChange {
+  [id: string]: {
+    usd: number;
+    inr: number;
+    usd_24h_change?: number;
+  };
+}
+
+export async function fetchPriceWithChange(id: string): Promise<{
+  usd: number;
+  inr: number;
+  change24hPct: number;
+}> {
+  return cached(`cg:price-change:${id}`, 60_000, async () => {
+    const data = await getJson<CoinPriceWithChange>(
+      `${base()}/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=usd,inr&include_24hr_change=true`,
+      auth(),
+    );
+    const row = data[id];
+    if (!row) throw new Error(`no price for ${id}`);
+    return { usd: row.usd, inr: row.inr, change24hPct: row.usd_24h_change ?? 0 };
+  });
+}
+
 interface RawInsight {
   title: string;
   description: string;

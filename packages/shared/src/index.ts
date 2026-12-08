@@ -51,6 +51,19 @@ export interface MarketSnapshot {
   updatedAt: string;
 }
 
+export interface SkrStaking {
+  apy: number | null;
+  inflationRate: number | null;
+  stakedSkr: number | null;
+  totalSupplySkr: number | null;
+  circulatingSupplySkr: number | null;
+  priceUsd: number | null;
+  priceInr: number | null;
+  change24hPct: number | null;
+  updatedAt: string;
+  sources: string[];
+}
+
 export interface RiskMetrics {
   volatility30d: number | null;
   maxDrawdown30d: number | null;
@@ -109,6 +122,7 @@ export interface FeedResponse {
   attribution: string;
   market?: MarketSnapshot;
   insights?: Insight[];
+  skr?: SkrStaking;
 }
 
 export interface WalletHolding {

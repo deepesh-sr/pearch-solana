@@ -18,7 +18,7 @@ export const colors = {
   white: '#FFFFFF',
 } as const
 
-export type SectionKey = 'lending' | 'staking' | 'lp' | 'rwa'
+export type SectionKey = 'lending' | 'staking' | 'lp' | 'rwa' | 'seeker'
 
 export interface SectionStyle {
   label: string
@@ -62,6 +62,14 @@ export const sections: Record<SectionKey, SectionStyle> = {
     soft: 'rgba(244,114,182,0.13)',
     border: 'rgba(244,114,182,0.32)',
     gradient: ['rgba(244,114,182,0.24)', 'rgba(244,114,182,0.07)', 'rgba(18,10,18,0.94)'],
+  },
+  seeker: {
+    label: 'Seeker',
+    icon: 'sparkles-outline',
+    hue: '#F5C76A',
+    soft: 'rgba(245,199,106,0.13)',
+    border: 'rgba(245,199,106,0.34)',
+    gradient: ['rgba(245,199,106,0.24)', 'rgba(245,199,106,0.07)', 'rgba(18,14,8,0.94)'],
   },
 }
 

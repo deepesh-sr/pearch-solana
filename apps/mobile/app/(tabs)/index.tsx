@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import {
   Alert,
+  Linking,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -17,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
 import { SquareOpportunityCard } from '@/components/pearch/square-opportunity-card'
+import { SkrBonusCard } from '@/components/pearch/skr-bonus-card'
 import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
 import { TransactionPreviewSheet } from '@/components/pearch/transaction-preview-sheet'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
@@ -36,7 +38,7 @@ type Filter = 'all' | SectionKey
 export default function RadarScreen() {
   const router = useRouter()
   const { account } = useSeekerWallet()
-  const { cards, market, insights, isDemo, isFetching, refetch } = useOpportunities()
+  const { cards, market, insights, skr, isDemo, isFetching, refetch } = useOpportunities()
   const [notional, setNotional] = useState(1_000)
   const [pulseOpen, setPulseOpen] = useState(false)
   const insight = insights?.[0]
@@ -197,6 +199,13 @@ export default function RadarScreen() {
               </Text>
             </View>
           )}
+
+          {skr ? (
+            <SkrBonusCard
+              skr={skr}
+              onPress={() => void Linking.openURL('https://stake.solanamobile.com/')}
+            />
+          ) : null}
 
           {insight ? (
             <Pressable

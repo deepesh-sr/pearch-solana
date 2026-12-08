@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { FeedResponse } from "@pearch/shared";
 import { CG_ATTRIBUTION, fetchInsights, fetchMarketSnapshot, fetchWalletPortfolio } from "../fetchers/coingecko.js";
+import { fetchSkrStaking } from "../fetchers/skr.js";
 import { getActiveCards, getCardById } from "../lib/db.js";
 import { evaluateTriggers } from "../triggers/engine.js";
 import { buildCards, RULES } from "../triggers/rules.js";
@@ -9,12 +10,13 @@ import { getRatesAggregate } from "../services/rates.js";
 export async function feedRoutes(app: FastifyInstance): Promise<void> {
   app.get("/feed", async (req): Promise<FeedResponse> => {
     const q = req.query as { wallet?: string };
-    const [market, insights] = await Promise.all([
+    const [market, insights, skr] = await Promise.all([
       fetchMarketSnapshot().catch(() => undefined),
       fetchInsights("solana", 3).catch(() => []),
+      fetchSkrStaking().catch(() => undefined),
     ]);
     const cards = getActiveCards(q.wallet);
-    return { count: cards.length, cards, attribution: CG_ATTRIBUTION, market, insights };
+    return { count: cards.length, cards, attribution: CG_ATTRIBUTION, market, insights, skr };
   });
 
   app.get("/market", async () => {
@@ -26,6 +28,11 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
     const q = req.query as { coin_id?: string; per_page?: string };
     const insights = await fetchInsights(q.coin_id ?? "solana", Math.min(Number(q.per_page ?? 3), 20));
     return { count: insights.length, insights, attribution: CG_ATTRIBUTION };
+  });
+
+  app.get("/skr", async () => {
+    const skr = await fetchSkrStaking();
+    return { skr, attribution: CG_ATTRIBUTION };
   });
 
   app.get("/wallet/:address/portfolio", async (req, reply) => {
