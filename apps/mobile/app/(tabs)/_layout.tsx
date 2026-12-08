@@ -18,7 +18,7 @@ export default function TabsLayout() {
           letterSpacing: 0.2,
         },
         tabBarStyle: {
-          backgroundColor: 'rgba(8,11,16,0.96)',
+          backgroundColor: 'rgba(250,252,255,0.97)',
           borderTopColor: colors.line,
           borderTopWidth: 1,
           height: 58 + insets.bottom,

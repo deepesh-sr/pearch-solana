@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   labelActive: {
-    color: colors.text,
+    color: '#FFFFFF',
   },
   pressed: {
     opacity: 0.75,

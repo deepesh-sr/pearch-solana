@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 15,
   },
-  insightMore: { color: '#A9C0FF', fontFamily: fonts.bodySemi, fontSize: 10 },
+  insightMore: { color: '#2E4BD8', fontFamily: fonts.bodySemi, fontSize: 10 },
   attribution: {
     color: colors.textFaint,
     fontFamily: fonts.body,
