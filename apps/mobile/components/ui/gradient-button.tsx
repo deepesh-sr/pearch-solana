@@ -1,8 +1,7 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import type { ComponentProps } from 'react'
-import { Pressable, StyleSheet, Text } from 'react-native'
-import { colors, fonts } from '@/theme/tokens'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { fonts } from '@/theme/tokens'
 
 interface GradientButtonProps {
   label: string
@@ -12,7 +11,7 @@ interface GradientButtonProps {
   compact?: boolean
 }
 
-/** Brand gradient: royal blue. White text for contrast on every stop. */
+/** Primary button: solid accent, no gradient. */
 export function GradientButton({ label, onPress, icon, disabled, compact }: GradientButtonProps) {
   return (
     <Pressable
@@ -21,21 +20,17 @@ export function GradientButton({ label, onPress, icon, disabled, compact }: Grad
       onPress={onPress}
       style={({ pressed }) => [styles.wrap, pressed ? styles.pressed : null, disabled ? styles.disabled : null]}
     >
-      <LinearGradient
-        colors={['#7D93FF', '#4460EE', '#344BD6']}
-        end={{ x: 1, y: 1 }}
-        start={{ x: 0, y: 0 }}
-        style={[styles.fill, compact ? styles.compact : null]}
-      >
+      <View style={[styles.fill, compact ? styles.compact : null]}>
         {icon ? <Ionicons color="#FFFFFF" name={icon} size={17} /> : null}
         <Text style={styles.label}>{label}</Text>
-      </LinearGradient>
+      </View>
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   wrap: {
+    backgroundColor: '#4460EE',
     borderRadius: 999,
     overflow: 'hidden',
   },

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native'
-import { colors, fonts, sections, type SectionKey } from '@/theme/tokens'
+import { cardSurface, colors, fonts, type SectionKey } from '@/theme/tokens'
 
 interface SectionChipProps {
   label: string
@@ -8,8 +8,7 @@ interface SectionChipProps {
   section?: SectionKey
 }
 
-export function SectionChip({ label, active, onPress, section }: SectionChipProps) {
-  const tint = section ? sections[section] : null
+export function SectionChip({ label, active, onPress }: SectionChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -20,8 +19,8 @@ export function SectionChip({ label, active, onPress, section }: SectionChipProp
         styles.chip,
         active
           ? {
-              backgroundColor: tint?.soft ?? 'rgba(255,255,255,0.10)',
-              borderColor: tint?.border ?? 'rgba(255,255,255,0.24)',
+              backgroundColor: cardSurface.solid,
+              borderColor: cardSurface.solid,
             }
           : null,
         pressed ? styles.pressed : null,

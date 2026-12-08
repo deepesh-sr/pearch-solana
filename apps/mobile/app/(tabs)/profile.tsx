@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useState } from 'react'
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -86,21 +85,11 @@ export default function ProfileScreen() {
             <Text style={styles.title}>Profile</Text>
           </View>
 
-          <LinearGradient
-            colors={['rgba(68,96,238,0.24)', 'rgba(122,140,255,0.12)', 'rgba(15,22,32,0.96)']}
-            end={{ x: 1, y: 1 }}
-            start={{ x: 0, y: 0 }}
-            style={styles.profileCard}
-          >
+          <View style={styles.profileCard}>
             <View style={styles.avatarRing}>
-              <LinearGradient
-                colors={['#DCE4FF', '#9DB2FF', '#4460EE']}
-                end={{ x: 1, y: 1 }}
-                start={{ x: 0, y: 0 }}
-                style={styles.avatar}
-              >
+              <View style={styles.avatar}>
                 <Text style={styles.avatarText}>P</Text>
-              </LinearGradient>
+              </View>
             </View>
             <View style={styles.profileText}>
               <Text style={styles.profileName}>{account ? 'Connected' : 'Demo explorer'}</Text>
@@ -114,7 +103,7 @@ export default function ProfileScreen() {
                 <Text style={styles.connectedText}>LIVE</Text>
               </View>
             ) : null}
-          </LinearGradient>
+          </View>
 
           <GradientButton
             icon={account ? 'log-out-outline' : 'wallet-outline'}
@@ -224,7 +213,8 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     alignItems: 'center',
-    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
     borderRadius: 24,
     borderWidth: 1,
     flexDirection: 'row',
@@ -238,13 +228,14 @@ const styles = StyleSheet.create({
   },
   avatar: {
     alignItems: 'center',
+    backgroundColor: '#4460EE',
     borderRadius: 999,
     height: 48,
     justifyContent: 'center',
     width: 48,
   },
   avatarText: {
-    color: '#061018',
+    color: '#FFFFFF',
     fontFamily: fonts.display,
     fontSize: 24,
     marginTop: -1,
@@ -281,7 +272,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   groupBody: {
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 20,
     borderWidth: 1,
@@ -296,7 +287,7 @@ const styles = StyleSheet.create({
   },
   rowIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 9,
     height: 28,
     justifyContent: 'center',
@@ -321,7 +312,7 @@ const styles = StyleSheet.create({
   },
   divider: { backgroundColor: colors.line, height: 1, marginLeft: 52 },
   legal: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 18,
     borderWidth: 1,

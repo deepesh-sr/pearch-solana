@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import * as Haptics from 'expo-haptics'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
@@ -112,14 +111,9 @@ export default function RadarScreen() {
         >
           <View style={styles.header}>
             <View style={styles.brandRow}>
-              <LinearGradient
-                colors={['#DCE4FF', '#9DB2FF', '#4460EE']}
-                end={{ x: 1, y: 1 }}
-                start={{ x: 0, y: 0 }}
-                style={styles.logo}
-              >
+              <View style={styles.logo}>
                 <Text style={styles.logoText}>P</Text>
-              </LinearGradient>
+              </View>
               <View style={styles.brandText}>
                 <Text style={styles.brand}>PEARCH</Text>
                 <Text style={styles.tagline}>yield radar for Solana</Text>
@@ -307,13 +301,14 @@ const styles = StyleSheet.create({
   },
   logo: {
     alignItems: 'center',
+    backgroundColor: '#4460EE',
     borderRadius: 12,
     height: 34,
     justifyContent: 'center',
     width: 34,
   },
   logoText: {
-    color: '#08122E',
+    color: '#FFFFFF',
     fontFamily: fonts.display,
     fontSize: 20,
     marginTop: -1,
@@ -333,7 +328,7 @@ const styles = StyleSheet.create({
   },
   walletChip: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 999,
     borderWidth: 1,
@@ -393,7 +388,7 @@ const styles = StyleSheet.create({
   statusSpacer: { flex: 1 },
   marketStrip: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 14,
     borderWidth: 1,
@@ -430,7 +425,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
   pulseCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 16,
     borderWidth: 1,
@@ -469,7 +464,7 @@ const styles = StyleSheet.create({
   },
   notionalBlock: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 16,
     borderWidth: 1,
@@ -493,7 +488,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   notionalChipActive: {
-    backgroundColor: 'rgba(255,255,255,0.09)',
+    backgroundColor: colors.surfaceRaised,
     borderColor: colors.lineStrong,
   },
   notionalText: {
@@ -535,7 +530,7 @@ const styles = StyleSheet.create({
   },
   empty: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 20,
     borderWidth: 1,

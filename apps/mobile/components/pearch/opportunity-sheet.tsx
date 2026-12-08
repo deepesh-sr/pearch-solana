@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   },
   close: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 999,
     height: 32,
     justifyContent: 'center',
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   compareTileAlt: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: colors.surface,
   },
   compareLabel: {
     color: colors.textFaint,

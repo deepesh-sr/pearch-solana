@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 15 },
   sectionCount: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 10 },
   holdingsCard: {
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 18,
     borderWidth: 1,
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   },
   holdingIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 9,
     height: 28,
     justifyContent: 'center',
