@@ -5,30 +5,33 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GradientButton } from '@/components/ui/gradient-button'
 import { RiskBadge } from '@/components/ui/risk-badge'
 import { colors, fonts, radii, sections } from '@/theme/tokens'
-import type { Insight, Opportunity } from '@/data/types'
+import type { Opportunity } from '@/data/types'
 import { formatBps, formatPct, formatUsd, timeAgo } from '@/utils/format'
 
 interface OpportunitySheetProps {
   card: Opportunity | null
   notional: number
-  insights?: Insight[]
   onClose: () => void
   onPreview: (card: Opportunity) => void
 }
 
-export function OpportunitySheet({ card, notional, insights, onClose, onPreview }: OpportunitySheetProps) {
+export function OpportunitySheet({ card, notional, onClose, onPreview }: OpportunitySheetProps) {
   const insets = useSafeAreaInsets()
   const [summaryOpen, setSummaryOpen] = useState(false)
-  const [insightOpen, setInsightOpen] = useState(false)
+  const [sourcesOpen, setSourcesOpen] = useState(false)
 
   useEffect(() => {
     setSummaryOpen(false)
-    setInsightOpen(false)
+    setSourcesOpen(false)
   }, [card?.id])
 
   if (!card) return null
   const palette = sections[card.section]
-  const insight = insights?.[0]
+  const showRiskMetrics =
+    card.riskMetrics?.volatility30d !== null &&
+    card.riskMetrics?.volatility30d !== undefined &&
+    card.asset !== 'USDC' &&
+    card.asset !== 'USDT'
   const netYear =
     card.annualizable && card.netBps !== null ? Math.round((notional * card.netBps) / 10_000) : null
 
@@ -111,30 +114,12 @@ export function OpportunitySheet({ card, notional, insights, onClose, onPreview 
               </Pressable>
             </View>
 
-            {insight ? (
-              <View style={styles.sectionBlock}>
-                <Text style={styles.blockTitle}>CoinGecko context</Text>
-                <Text numberOfLines={insightOpen ? undefined : 2} style={styles.insightTitle}>
-                  {insight.title}
-                </Text>
-                <Text numberOfLines={insightOpen ? undefined : 2} style={styles.summary}>
-                  {insight.description}
-                </Text>
-                <Pressable hitSlop={8} onPress={() => setInsightOpen((open) => !open)}>
-                  <Text style={[styles.readMore, { color: palette.hue }]}>
-                    {insightOpen ? 'Show less' : 'Read more'}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
-
             <View style={styles.sectionBlock}>
               <Text style={styles.blockTitle}>Risk check</Text>
-              {card.riskMetrics?.volatility30d !== null &&
-              card.riskMetrics?.volatility30d !== undefined ? (
+              {showRiskMetrics ? (
                 <Text style={styles.metricsText}>
-                  CoinGecko 30d: volatility {formatPct(card.riskMetrics.volatility30d)}, max drawdown{' '}
-                  {formatPct(card.riskMetrics.maxDrawdown30d)}
+                  CoinGecko 30d: volatility {formatPct(card.riskMetrics?.volatility30d)}, max drawdown{' '}
+                  {formatPct(card.riskMetrics?.maxDrawdown30d)}
                 </Text>
               ) : null}
               <View style={styles.riskList}>
@@ -151,11 +136,6 @@ export function OpportunitySheet({ card, notional, insights, onClose, onPreview 
               </View>
             </View>
 
-            <View style={styles.sectionBlock}>
-              <Text style={styles.blockTitle}>Sources</Text>
-              <Text style={styles.sources}>{card.sources.join(' · ')}</Text>
-            </View>
-
             <View style={styles.footer}>
               <GradientButton
                 icon="shield-checkmark-outline"
@@ -169,6 +149,19 @@ export function OpportunitySheet({ card, notional, insights, onClose, onPreview 
               <Text style={styles.disclaimer}>
                 Estimates, not guarantees. Rates move. Not financial advice.
               </Text>
+              <Pressable
+                hitSlop={8}
+                onPress={() => setSourcesOpen((open) => !open)}
+                style={styles.sourcesToggle}
+              >
+                <Text style={styles.sourcesToggleText}>Data sources</Text>
+                <Ionicons
+                  color={colors.textFaint}
+                  name={sourcesOpen ? 'chevron-up' : 'chevron-down'}
+                  size={13}
+                />
+              </Pressable>
+              {sourcesOpen ? <Text style={styles.sources}>{card.sources.join(' · ')}</Text> : null}
             </View>
           </ScrollView>
         </View>
@@ -207,9 +200,9 @@ const styles = StyleSheet.create({
   },
   scroll: { maxHeight: '100%' },
   content: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 16,
+    paddingHorizontal: 24,
+    paddingTop: 18,
+    gap: 20,
   },
   header: {
     alignItems: 'flex-start',
@@ -323,7 +316,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   sectionBlock: {
-    gap: 7,
+    gap: 9,
   },
   blockTitle: {
     color: colors.text,
@@ -335,12 +328,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     lineHeight: 19,
-  },
-  insightTitle: {
-    color: colors.text,
-    fontFamily: fonts.bodySemi,
-    fontSize: 12,
-    lineHeight: 17,
   },
   readMore: {
     fontFamily: fonts.bodySemi,
@@ -380,8 +367,20 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 15,
   },
+  sourcesToggle: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 5,
+    justifyContent: 'center',
+    paddingVertical: 2,
+  },
+  sourcesToggleText: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 10,
+  },
   footer: {
-    gap: 11,
+    gap: 14,
     paddingBottom: 8,
   },
   footerNote: {

@@ -36,6 +36,8 @@ export default function RadarScreen() {
   const { account } = useSeekerWallet()
   const { cards, market, insights, isDemo, isFetching, refetch, checkedAt } = useOpportunities()
   const [notional, setNotional] = useState(1_000)
+  const [pulseOpen, setPulseOpen] = useState(false)
+  const insight = insights?.[0]
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
 
@@ -137,6 +139,25 @@ export default function RadarScreen() {
               <View style={styles.statusSpacer} />
               <Text style={styles.marketSource}>CoinGecko</Text>
             </View>
+
+            {insight ? (
+              <Pressable
+                onPress={() => setPulseOpen((open) => !open)}
+                style={({ pressed }) => [styles.pulseCard, pressed ? styles.pressed : null]}
+              >
+                <View style={styles.pulseTop}>
+                  <Ionicons color={colors.positive} name="sparkles-outline" size={13} />
+                  <Text style={styles.pulseLabel}>MARKET PULSE</Text>
+                  <View style={styles.statusSpacer} />
+                  <Text style={styles.marketSource}>CoinGecko</Text>
+                </View>
+                <Text numberOfLines={pulseOpen ? undefined : 1} style={styles.pulseTitle}>
+                  {insight.title}
+                </Text>
+                {pulseOpen ? <Text style={styles.pulseBody}>{insight.description}</Text> : null}
+                <Text style={styles.pulseMore}>{pulseOpen ? 'Show less' : 'Read more'}</Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={styles.notionalBlock}>
@@ -224,7 +245,6 @@ export default function RadarScreen() {
 
       <OpportunitySheet
         card={selected}
-        insights={insights}
         notional={notional}
         onClose={() => setSelected(null)}
         onPreview={(card) => {
@@ -243,7 +263,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   safe: { flex: 1 },
   content: {
-    gap: 14,
+    gap: 18,
     paddingBottom: 32,
     paddingHorizontal: 18,
     paddingTop: 8,
@@ -377,6 +397,44 @@ const styles = StyleSheet.create({
     color: colors.textFaint,
     fontFamily: fonts.body,
     fontSize: 8,
+  },
+  pulseCard: {
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderColor: colors.line,
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+  },
+  pulseTop: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  pulseLabel: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 9,
+    letterSpacing: 1.2,
+  },
+  pulseTitle: {
+    color: colors.text,
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  pulseBody: {
+    color: colors.textDim,
+    fontFamily: fonts.body,
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  pulseMore: {
+    color: colors.positive,
+    fontFamily: fonts.bodySemi,
+    fontSize: 10,
+    marginTop: 1,
   },
   notionalBlock: {
     backgroundColor: 'rgba(255,255,255,0.035)',
