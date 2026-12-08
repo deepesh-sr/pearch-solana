@@ -27,10 +27,10 @@ Backend URL:
 ## Structure
 
 ```
-app/(tabs)/index.tsx     Radar: hero + feed + filters
+app/(tabs)/index.tsx     Radar: 6-square grid, market strip, filters
 app/(tabs)/positions.tsx Positions: total + deployed cards
 app/(tabs)/profile.tsx   Profile: wallet connect + preferences
-components/pearch/       OpportunityCard, OpportunitySheet
+components/pearch/       SquareOpportunityCard, OpportunitySheet, TransactionPreviewSheet
 components/ui/           AuroraBackground, GradientCard, RiskBadge, SectionChip
 theme/tokens.ts          colors, section hues, risk styles, type
 data/                    API mapping + demo fallback
@@ -46,8 +46,9 @@ data/                    API mapping + demo fallback
 
 ## Design rules (locked)
 
-- Size by expected **USD/year**, 3 tiers only (S/M/L); high risk never hero.
+- Size by expected **USD/year**, 6 equal squares in a 2x3 grid. High risk never gets `TOP`.
 - Notional chips $100 / $1k / $10k before wallet connect. Base is USDC.
+- Green profit number, spider-red loss number, section hue for card identity.
 - One primary action per card; detail is a bottom sheet, no extra pages.
 - Section hues: lending teal · staking violet · LP blue · RWA rose.
 - Dark base, fluid gradients, WCAG AA contrast, never color-only risk.

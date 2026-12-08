@@ -3,7 +3,7 @@ import type { PropsWithChildren } from 'react'
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { colors, radii, sections, type SectionKey } from '@/theme/tokens'
 
-export type CardSize = 'hero' | 'medium' | 'small'
+export type CardSize = 'hero' | 'medium' | 'small' | 'square'
 
 interface GradientCardProps extends PropsWithChildren {
   section: SectionKey
@@ -66,6 +66,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 17,
     paddingVertical: 15,
   },
+  square: {
+    aspectRatio: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+  },
   pressed: {
     opacity: 0.88,
   },
@@ -83,4 +89,5 @@ const sizeStyles = StyleSheet.create({
   hero: styles.hero,
   medium: styles.medium,
   small: styles.small,
+  square: styles.square,
 })

@@ -11,18 +11,19 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
-import { OpportunityCard } from '@/components/pearch/opportunity-card'
+import { SquareOpportunityCard } from '@/components/pearch/square-opportunity-card'
 import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
 import { TransactionPreviewSheet } from '@/components/pearch/transaction-preview-sheet'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { useOpportunities } from '@/data/use-opportunities'
 import type { Opportunity } from '@/data/types'
-import { colors, fonts, sections, type SectionKey } from '@/theme/tokens'
-import { formatAddress, formatUsd, timeAgo } from '@/utils/format'
+import { colors, fonts, type SectionKey } from '@/theme/tokens'
+import { formatAddress, formatUsd } from '@/utils/format'
 
 const NOTIONALS = [
   { value: 100, label: '$100' },
@@ -35,31 +36,30 @@ type Filter = 'all' | SectionKey
 export default function RadarScreen() {
   const router = useRouter()
   const { account } = useSeekerWallet()
-  const { cards, market, insights, isDemo, isFetching, refetch, checkedAt } = useOpportunities()
+  const { cards, market, insights, isDemo, isFetching, refetch } = useOpportunities()
   const [notional, setNotional] = useState(1_000)
   const [pulseOpen, setPulseOpen] = useState(false)
   const insight = insights?.[0]
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
   const [previewCard, setPreviewCard] = useState<Opportunity | null>(null)
+  const { width } = useWindowDimensions()
+  const gridGap = 12
+  const cardWidth = (width - 44 - gridGap) / 2
 
   const filtered = useMemo(
     () => (filter === 'all' ? cards : cards.filter((card) => card.section === filter)),
     [cards, filter],
   )
 
-  const hero = useMemo(() => {
-    const safe = filtered.filter(
-      (card) => card.riskTier !== 'high' && card.annualizable && (card.netBps ?? 0) > 0,
-    )
-    return safe.sort((a, b) => (b.netBps ?? 0) - (a.netBps ?? 0))[0] ?? null
-  }, [filtered])
-
-  const rest = useMemo(() => {
-    return filtered
-      .filter((card) => card.id !== hero?.id)
-      .sort((a, b) => (b.netBps ?? -9999) - (a.netBps ?? -9999))
-  }, [filtered, hero?.id])
+  const ranked = useMemo(
+    () => [...filtered].sort((a, b) => (b.netBps ?? -9999) - (a.netBps ?? -9999)),
+    [filtered],
+  )
+  const gridCards = ranked.slice(0, 6)
+  const topId = ranked.find(
+    (card) => card.riskTier !== 'high' && card.annualizable && (card.netBps ?? 0) > 0,
+  )?.id
 
   const openCard = (card: Opportunity) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -106,26 +106,9 @@ export default function RadarScreen() {
               </Pressable>
             </View>
 
-            <Text style={styles.headline}>
-              Your money could{'\n'}
-              <Text style={styles.headlineAccent}>work harder.</Text>
-            </Text>
-            <Text style={styles.sub}>
-              Live Solana opportunities, ranked by real dollars. Risk on every card.
-            </Text>
-
-            <View style={styles.statusRow}>
-              <View style={[styles.statusDot, isDemo ? styles.statusDotDemo : null]} />
-              <Text style={styles.statusText}>
-                {isDemo ? 'Demo data' : 'Live data'} · {checkedAt ? timeAgo(checkedAt) : 'just now'}
-              </Text>
-              <View style={styles.statusSpacer} />
-              <Ionicons color={colors.textFaint} name="shield-checkmark-outline" size={13} />
-              <Text style={styles.statusText}>no auto-sign</Text>
-            </View>
-
             <View style={styles.marketStrip}>
               <View style={styles.marketLeft}>
+                <View style={[styles.statusDot, isDemo ? styles.statusDotDemo : null]} />
                 <Text style={styles.marketLabel}>SOL</Text>
                 <Text style={styles.marketValue}>{formatUsd(market.solUsd, { decimals: 2 })}</Text>
               </View>
@@ -141,25 +124,6 @@ export default function RadarScreen() {
               <View style={styles.statusSpacer} />
               <Text style={styles.marketSource}>CoinGecko</Text>
             </View>
-
-            {insight ? (
-              <Pressable
-                onPress={() => setPulseOpen((open) => !open)}
-                style={({ pressed }) => [styles.pulseCard, pressed ? styles.pressed : null]}
-              >
-                <View style={styles.pulseTop}>
-                  <Ionicons color={colors.positive} name="sparkles-outline" size={13} />
-                  <Text style={styles.pulseLabel}>MARKET PULSE</Text>
-                  <View style={styles.statusSpacer} />
-                  <Text style={styles.marketSource}>CoinGecko</Text>
-                </View>
-                <Text numberOfLines={pulseOpen ? undefined : 1} style={styles.pulseTitle}>
-                  {insight.title}
-                </Text>
-                {pulseOpen ? <Text style={styles.pulseBody}>{insight.description}</Text> : null}
-                <Text style={styles.pulseMore}>{pulseOpen ? 'Show less' : 'Read more'}</Text>
-              </Pressable>
-            ) : null}
           </View>
 
           <View style={styles.notionalBlock}>
@@ -184,7 +148,6 @@ export default function RadarScreen() {
               })}
             </View>
           </View>
-
           <ScrollView
             contentContainerStyle={styles.filterRow}
             horizontal
@@ -205,30 +168,26 @@ export default function RadarScreen() {
             />
           </ScrollView>
 
-          {hero ? (
-            <OpportunityCard
-              card={hero}
-              notional={notional}
-              onPress={() => openCard(hero)}
-              size="hero"
-            />
-          ) : null}
-
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>More ways to earn</Text>
-            <Text style={styles.sectionCount}>{rest.length} cards</Text>
-          </View>
-
-          {rest.length ? (
-            rest.map((card, index) => (
-              <OpportunityCard
-                card={card}
-                key={card.id}
-                notional={notional}
-                onPress={() => openCard(card)}
-                size={index < 2 ? 'medium' : 'small'}
-              />
-            ))
+          {gridCards.length ? (
+            <View style={styles.grid}>
+              {gridCards.map((card) => (
+                <View key={card.id} style={{ width: cardWidth }}>
+                  <SquareOpportunityCard
+                    card={card}
+                    notional={notional}
+                    onPress={() => openCard(card)}
+                    onPreview={() => {
+                      if (card.action?.mintIn && card.action?.mintOut) {
+                        setPreviewCard(card)
+                      } else {
+                        openCard(card)
+                      }
+                    }}
+                    top={card.id === topId}
+                  />
+                </View>
+              ))}
+            </View>
           ) : (
             <View style={styles.empty}>
               <Ionicons color={colors.textFaint} name="sparkles-outline" size={22} />
@@ -238,6 +197,25 @@ export default function RadarScreen() {
               </Text>
             </View>
           )}
+
+          {insight ? (
+            <Pressable
+              onPress={() => setPulseOpen((open) => !open)}
+              style={({ pressed }) => [styles.pulseCard, pressed ? styles.pressed : null]}
+            >
+              <View style={styles.pulseTop}>
+                <Ionicons color={colors.positive} name="sparkles-outline" size={13} />
+                <Text style={styles.pulseLabel}>MARKET PULSE</Text>
+                <View style={styles.statusSpacer} />
+                <Text style={styles.marketSource}>CoinGecko</Text>
+              </View>
+              <Text numberOfLines={pulseOpen ? undefined : 1} style={styles.pulseTitle}>
+                {insight.title}
+              </Text>
+              {pulseOpen ? <Text style={styles.pulseBody}>{insight.description}</Text> : null}
+              <Text style={styles.pulseMore}>{pulseOpen ? 'Show less' : 'Read more'}</Text>
+            </Pressable>
+          ) : null}
 
           <Text style={styles.attribution}>
             Market data by CoinGecko · protocol data from Kamino, MarginFi, Marinade, Jito, Sanctum
@@ -275,10 +253,10 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   safe: { flex: 1 },
   content: {
-    gap: 18,
-    paddingBottom: 32,
-    paddingHorizontal: 18,
-    paddingTop: 8,
+    gap: 10,
+    paddingBottom: 96,
+    paddingHorizontal: 22,
+    paddingTop: 6,
   },
   header: { gap: 8 },
   brandRow: {
@@ -338,10 +316,10 @@ const styles = StyleSheet.create({
   headline: {
     color: colors.text,
     fontFamily: fonts.display,
-    fontSize: 32,
-    letterSpacing: -1,
-    lineHeight: 35,
-    marginTop: 8,
+    fontSize: 27,
+    letterSpacing: -0.9,
+    lineHeight: 31,
+    marginTop: 6,
   },
   headlineAccent: {
     color: colors.positive,
@@ -349,8 +327,8 @@ const styles = StyleSheet.create({
   sub: {
     color: colors.textDim,
     fontFamily: fonts.body,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 16,
     maxWidth: 320,
   },
   statusRow: {
@@ -449,26 +427,29 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   notionalBlock: {
+    alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.035)',
     borderColor: colors.line,
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
-    gap: 8,
-    padding: 12,
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
   },
   notionalLabel: {
     color: colors.textFaint,
     fontFamily: fonts.bodySemi,
     fontSize: 9,
-    letterSpacing: 1.2,
+    letterSpacing: 1,
   },
-  notionalRow: { flexDirection: 'row', gap: 7 },
+  notionalRow: { flex: 1, flexDirection: 'row', gap: 6 },
   notionalChip: {
     borderColor: colors.line,
     borderRadius: 999,
     borderWidth: 1,
     flex: 1,
-    paddingVertical: 8,
+    paddingVertical: 7,
   },
   notionalChipActive: {
     backgroundColor: 'rgba(255,255,255,0.09)',
@@ -486,7 +467,7 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 4,
+    marginTop: 0,
   },
   sectionTitle: {
     color: colors.text,
@@ -497,6 +478,19 @@ const styles = StyleSheet.create({
     color: colors.textFaint,
     fontFamily: fonts.body,
     fontSize: 10,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    justifyContent: 'space-between',
+  },
+  moreText: {
+    color: colors.textFaint,
+    fontFamily: fonts.body,
+    fontSize: 10,
+    marginTop: -4,
+    textAlign: 'center',
   },
   empty: {
     alignItems: 'center',
