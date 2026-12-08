@@ -148,13 +148,42 @@ export function smoothedApy30d(protocol: string, asset: string, samples: number)
 }
 
 const insertCardStmt = db.prepare(`
-  INSERT OR IGNORE INTO cards (id, wallet, kind, rule_key, dedupe_key, payload, created_at, expires_at)
+  INSERT INTO cards (id, wallet, kind, rule_key, dedupe_key, payload, created_at, expires_at)
   VALUES (@id, @wallet, @kind, @ruleKey, @dedupeKey, @payload, @createdAt, @expiresAt)
 `);
 
-/** Returns true only when this card is NEW (dedupe_key not seen in this cooldown window). */
-export function insertCard(card: OpportunityCard, dedupeKey: string): boolean {
-  const res = insertCardStmt.run({
+const updateCardStmt = db.prepare(`
+  UPDATE cards
+  SET payload = @payload,
+      expires_at = @expiresAt,
+      kind = @kind,
+      rule_key = @ruleKey,
+      wallet = @wallet
+  WHERE dedupe_key = @dedupeKey
+`);
+
+/**
+ * Insert on first fire, refresh in place on later evaluations.
+ * Keeping the original id makes deep links and card detail stable.
+ * Returns true only on the first fire (used for push dedupe later).
+ */
+export function upsertCard(card: OpportunityCard, dedupeKey: string): { isNew: boolean; id: string } {
+  const existing = db.prepare(`SELECT id FROM cards WHERE dedupe_key = ?`).get(dedupeKey) as
+    | { id: string }
+    | undefined;
+  if (existing) {
+    const payload = { ...card, id: existing.id };
+    updateCardStmt.run({
+      payload: JSON.stringify(payload),
+      expiresAt: card.expiresAt,
+      kind: card.kind,
+      ruleKey: card.ruleKey,
+      wallet: card.wallet,
+      dedupeKey,
+    });
+    return { isNew: false, id: existing.id };
+  }
+  insertCardStmt.run({
     id: card.id,
     wallet: card.wallet,
     kind: card.kind,
@@ -164,7 +193,7 @@ export function insertCard(card: OpportunityCard, dedupeKey: string): boolean {
     createdAt: card.createdAt,
     expiresAt: card.expiresAt,
   });
-  return res.changes === 1;
+  return { isNew: true, id: card.id };
 }
 
 export function getActiveCards(wallet?: string, limit = 50): OpportunityCard[] {

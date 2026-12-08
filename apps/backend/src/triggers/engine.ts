@@ -1,7 +1,7 @@
 import type { OpportunityCard } from "@pearch/shared";
 import { getRatesAggregate } from "../services/rates.js";
 import { buildCards, RULES } from "./rules.js";
-import { insertCard } from "../lib/db.js";
+import { upsertCard } from "../lib/db.js";
 
 export interface EvaluationResult {
   evaluatedAt: string;
@@ -13,7 +13,8 @@ export interface EvaluationResult {
 
 /**
  * Evaluate all rules against the latest rates. Dedupe: one card per
- * (wallet, kind, ruleKey, cooldown-window) — re-fires at most once per window.
+ * (wallet, kind, ruleKey, cooldown-window) — push fires once per window,
+ * but the card payload refreshes in place on every evaluation.
  */
 export async function evaluateTriggers(): Promise<EvaluationResult> {
   const res = await getRatesAggregate();
@@ -22,7 +23,8 @@ export async function evaluateTriggers(): Promise<EvaluationResult> {
   const newCards: OpportunityCard[] = [];
   for (const c of candidates) {
     const dedupeKey = `${c.wallet ?? "global"}|${c.kind}|${c.ruleKey}|${bucket}`;
-    if (insertCard(c, dedupeKey)) newCards.push(c);
+    const { isNew } = upsertCard(c, dedupeKey);
+    if (isNew) newCards.push(c);
   }
   return {
     evaluatedAt: new Date().toISOString(),

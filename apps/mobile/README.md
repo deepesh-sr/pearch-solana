@@ -1,0 +1,52 @@
+# Pearch mobile
+
+Native Android app for **Pearch** — Seeker yield radar.
+Expo SDK 58 · expo-router · generic Mobile Wallet Adapter (**Solflare**, Phantom, Seed Vault).
+
+## Run
+
+```bash
+npm install
+npx expo run:android     # first build creates ./android
+```
+
+If the emulator is already running and Metro is up:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:8080 tcp:8080
+npx expo start --dev-client
+```
+
+Backend URL:
+
+- emulator: `http://10.0.2.2:8080` (automatic fallback)
+- device: `EXPO_PUBLIC_API_URL=http://<your-lan-ip>:8080`
+- app falls back to demo cards if the backend is offline
+
+## Structure
+
+```
+app/(tabs)/index.tsx     Radar: hero + feed + filters
+app/(tabs)/positions.tsx Positions: total + deployed cards
+app/(tabs)/profile.tsx   Profile: wallet connect + preferences
+components/pearch/       OpportunityCard, OpportunitySheet
+components/ui/           AuroraBackground, GradientCard, RiskBadge, SectionChip
+theme/tokens.ts          colors, section hues, risk styles, type
+data/                    API mapping + demo fallback
+```
+
+## Design rules (locked)
+
+- Size by expected **₹/year**, 3 tiers only (S/M/L); high risk never hero.
+- Notional chips ₹10k / ₹1L / ₹10L before wallet connect.
+- One primary action per card; detail is a bottom sheet, no extra pages.
+- Section hues: lending teal · staking violet · LP blue · RWA rose.
+- Dark base, fluid gradients, WCAG AA contrast, never color-only risk.
+- 3 tabs max. No left nav. Portrait only.
+
+## Notes
+
+- `expo-dev-client` is required for native MWA modules; Expo Go cannot run this app.
+- The dev-menu floating gear is hidden for screenshots via its dev preference; release builds don't show it.
+- API keys stay on the backend. Never add them here.
