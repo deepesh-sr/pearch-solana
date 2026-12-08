@@ -1,16 +1,35 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
+import { SectionChip } from '@/components/ui/section-chip'
 import { SolidCard } from '@/components/ui/solid-card'
+import { useLongTail, type LongTailLane } from '@/data/use-long-tail'
 import { useMarket } from '@/data/use-market'
 import { cardSurface, colors, fonts } from '@/theme/tokens'
 import { formatPct, formatUsd, timeAgo } from '@/utils/format'
 
+const LANES: { key: LongTailLane; label: string }[] = [
+  { key: 'rwa', label: 'RWA' },
+  { key: 'tbill', label: 'T-Bills' },
+  { key: 'credit', label: 'Credit' },
+]
+
+function money(value: number | null): string {
+  return value === null ? '-' : formatUsd(value, { compact: true })
+}
+
+function change(value: number | null): string {
+  if (value === null) return '-'
+  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
+}
+
 export default function MarketScreen() {
   const { market, insights, lsts, solUsd, isDemo, isFetching, refetch } = useMarket()
   const [openInsight, setOpenInsight] = useState<number | null>(null)
+  const [lane, setLane] = useState<LongTailLane>('rwa')
+  const { coins: longTail } = useLongTail(lane)
   const up = market.change24hPct >= 0
   const volatility = market.risk30d?.volatility30d ?? null
   const drawdown = market.risk30d?.maxDrawdown30d ?? null
@@ -123,6 +142,97 @@ export default function MarketScreen() {
               </View>
             </>
           ) : null}
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Long tail</Text>
+            <Text style={styles.sectionCount}>CoinGecko</Text>
+          </View>
+
+          <ScrollView
+            contentContainerStyle={styles.laneRow}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+          >
+            {LANES.map((item) => (
+              <SectionChip
+                key={item.key}
+                active={lane === item.key}
+                label={item.label}
+                onPress={() => setLane(item.key)}
+              />
+            ))}
+          </ScrollView>
+
+          {longTail.length ? (
+            <View style={styles.panel}>
+              {longTail.map((coin, index) => (
+                <Pressable
+                  key={coin.id}
+                  accessibilityRole="link"
+                  onPress={() => void Linking.openURL(`https://www.coingecko.com/en/coins/${coin.id}`)}
+                  style={({ pressed }) => [
+                    styles.longTailRow,
+                    index > 0 ? styles.priceRowBorder : null,
+                    pressed ? styles.pressed : null,
+                  ]}
+                >
+                  <View style={styles.tokenIcon}>
+                    <Text style={styles.tokenIconText}>{coin.symbol.slice(0, 2)}</Text>
+                  </View>
+                  <View style={styles.tokenName}>
+                    <Text numberOfLines={1} style={styles.tokenSymbol}>
+                      {coin.name}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.tokenSub}>
+                      {coin.symbol} · MCap {money(coin.marketCapUsd)} · Vol {money(coin.volumeUsd)}
+                    </Text>
+                  </View>
+                  <View style={styles.longTailRight}>
+                    <Text style={styles.tokenPrice}>
+                      {coin.priceUsd === null
+                        ? '-'
+                        : formatUsd(coin.priceUsd, { decimals: coin.priceUsd < 1 ? 4 : 2 })}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.changeSmall,
+                        {
+                          color:
+                            coin.change24hPct === null
+                              ? colors.textFaint
+                              : coin.change24hPct >= 0
+                                ? colors.positive
+                                : colors.negative,
+                        },
+                      ]}
+                    >
+                      {change(coin.change24hPct)} 24h
+                    </Text>
+                    <Text
+                      style={[
+                        styles.changeSmall,
+                        {
+                          color:
+                            coin.change7dPct === null
+                              ? colors.textFaint
+                              : coin.change7dPct >= 0
+                                ? colors.positive
+                                : colors.negative,
+                        },
+                      ]}
+                    >
+                      {change(coin.change7dPct)} 7d
+                    </Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+
+          <Text style={styles.longTailNote}>
+            Prices only. No APY shown unless the issuer publishes a verified on-chain yield.
+            Low volume is normal for tokenized funds.
+          </Text>
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Market pulse</Text>
@@ -280,6 +390,29 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     overflow: 'hidden',
+  },
+  laneRow: { flexDirection: 'row', gap: 7 },
+  longTailRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  longTailRight: { alignItems: 'flex-end', gap: 1 },
+  tokenPrice: {
+    color: colors.text,
+    fontFamily: fonts.displayMedium,
+    fontSize: 12,
+    fontVariant: ['tabular-nums'],
+  },
+  changeSmall: { fontFamily: fonts.bodyMedium, fontSize: 9 },
+  longTailNote: {
+    color: colors.textFaint,
+    fontFamily: fonts.body,
+    fontSize: 9,
+    lineHeight: 14,
+    marginTop: -3,
   },
   priceRowItem: {
     alignItems: 'center',

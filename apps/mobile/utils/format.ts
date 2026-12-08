@@ -10,6 +10,7 @@ export function formatUsd(
   const abs = Math.round(Math.abs(value) * factor) / factor
   const sign = value < 0 ? '-' : ''
   if (options.compact) {
+    if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(1)}B`
     if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`
     if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`
   }

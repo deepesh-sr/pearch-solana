@@ -53,6 +53,8 @@ Wallet connection uses **Solflare / Phantom / Seed Vault** (any MWA wallet). No 
 |---|---|---|---|
 | ![Radar](screenshots/01-radar.png) | ![Detail](screenshots/02-detail-sheet.png) | ![Positions](screenshots/03-positions.png) | ![Profile](screenshots/04-profile.png) |
 
+The **Market** tab uses CoinGecko for SOL price, 30d volatility and max drawdown, LST prices in SOL, and long-tail RWA lanes (RWA, T-Bills, Credit) with price, market cap and volume. It does not show APY unless the issuer publishes a verified on-chain yield.
+
 Swap preview: `screenshots/06-swap-preview.png` (sample wallet, simulation passed).
 Seeker SKR bonus: `screenshots/07-seeker-skr.png`.
 Local alert + deep link: `screenshots/08-alert.png` and `screenshots/09-alert-open.png`.
