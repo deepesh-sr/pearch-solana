@@ -49,6 +49,7 @@ export interface MarketSnapshot {
   solInr: number;
   change24hPct: number;
   updatedAt: string;
+  risk30d?: RiskMetrics | null;
 }
 
 export interface SkrStaking {
