@@ -24,9 +24,26 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
   const netYear = netYearFor(card, notional)
   const isLoss = !card.annualizable || (card.netBps ?? 0) < 0
   const hasPreview = Boolean(card.action?.mintIn && card.action?.mintOut)
-  const apyText = card.apy !== null ? `${formatPct(card.apy)} APY` : card.subtitle
   const amountText = isLoss ? formatBps(card.netBps) : formatUsd(netYear)
-  const rightText = isLoss && card.apy !== null ? `${formatPct(card.apy)} now` : apyText
+  const pegMatch = card.subtitle.match(/([\d.]+%)/)
+  const bpsText =
+    card.netBps === null ? '-' : `${card.netBps > 0 ? '+' : ''}${Math.round(card.netBps)}`
+  const badgeValue =
+    card.apy !== null
+      ? formatPct(card.apy)
+      : card.kind === 'yield_switch'
+        ? bpsText
+        : card.kind === 'money_alert'
+          ? '-'
+          : pegMatch?.[1] ?? '-'
+  const badgeLabel =
+    card.apy !== null
+      ? isLoss
+        ? 'now'
+        : 'APY'
+      : card.kind === 'yield_switch'
+        ? 'BPS'
+        : 'DISC'
 
   const openPreview = (event: GestureResponderEvent) => {
     event.stopPropagation?.()
@@ -60,30 +77,29 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
           {amountText}
         </Text>
         <Text style={[styles.perYear, { color: palette.solidMuted }]}>{isLoss ? '' : '/year'}</Text>
-        <View style={styles.spacer} />
-        <Text numberOfLines={1} style={[styles.apy, { color: palette.solidMuted }]}>
-          {rightText}
-        </Text>
       </View>
 
       <View style={styles.bottomRow}>
         <Text numberOfLines={1} style={[styles.protocol, { color: palette.solidMuted }]}>
           {card.protocol}
         </Text>
-        {hasPreview ? (
-          <Pressable
-            accessibilityLabel={`Preview ${card.asset} swap`}
-            hitSlop={10}
-            onPress={openPreview}
-            style={[styles.arrow, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}
-          >
-            <Ionicons color={palette.solidText} name="arrow-forward" size={16} />
-          </Pressable>
-        ) : (
-          <View style={[styles.arrow, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
-            <Ionicons color={palette.solidText} name="chevron-forward" size={16} />
-          </View>
-        )}
+        <Pressable
+          accessibilityLabel={
+            hasPreview
+              ? `${badgeValue} ${badgeLabel}. Preview ${card.asset} swap`
+              : `${badgeValue} ${badgeLabel}`
+          }
+          disabled={!hasPreview}
+          hitSlop={8}
+          onPress={openPreview}
+          style={[
+            styles.badge,
+            { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder },
+          ]}
+        >
+          <Text style={[styles.badgeValue, { color: palette.solidText }]}>{badgeValue}</Text>
+          <Text style={[styles.badgeLabel, { color: palette.solidMuted }]}>{badgeLabel}</Text>
+        </Pressable>
       </View>
     </SolidCard>
   )
@@ -135,19 +151,29 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   perYear: { fontFamily: fonts.bodyMedium, fontSize: 10 },
-  apy: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 10, textAlign: 'right' },
   bottomRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   protocol: { flexShrink: 1, fontFamily: fonts.body, fontSize: 10 },
-  arrow: {
+  badge: {
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
-    height: 28,
+    height: 52,
     justifyContent: 'center',
-    width: 28,
+    width: 52,
+  },
+  badgeValue: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 11,
+    letterSpacing: -0.2,
+  },
+  badgeLabel: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 7,
+    letterSpacing: 0.8,
+    marginTop: 1,
   },
 })

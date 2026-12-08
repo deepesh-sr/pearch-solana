@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react'
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { radii, sections, type SectionKey } from '@/theme/tokens'
 
 interface SolidCardProps extends PropsWithChildren {
@@ -26,7 +26,6 @@ export function SolidCard({ children, section, onPress, style }: SolidCardProps)
         style,
       ]}
     >
-      <View pointerEvents="none" style={[styles.ring, { borderColor: palette.solidArc }]} />
       {children}
     </Pressable>
   )
@@ -39,13 +38,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   pressed: { opacity: 0.92 },
-  ring: {
-    borderRadius: 30,
-    borderWidth: 5,
-    bottom: -18,
-    height: 60,
-    position: 'absolute',
-    right: -18,
-    width: 60,
-  },
 })

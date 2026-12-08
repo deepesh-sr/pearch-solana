@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { GradientButton } from '@/components/ui/gradient-button'
@@ -87,9 +87,11 @@ export default function ProfileScreen() {
 
           <View style={styles.profileCard}>
             <View style={styles.avatarRing}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>P</Text>
-              </View>
+              <Image
+                accessibilityLabel="Pearch logo"
+                source={require('../../assets/images/logo-circle.png')}
+                style={styles.avatar}
+              />
             </View>
             <View style={styles.profileText}>
               <Text style={styles.profileName}>{account ? 'Connected' : 'Demo explorer'}</Text>
@@ -227,18 +229,9 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   avatar: {
-    alignItems: 'center',
-    backgroundColor: '#4460EE',
-    borderRadius: 999,
+    borderRadius: 24,
     height: 48,
-    justifyContent: 'center',
     width: 48,
-  },
-  avatarText: {
-    color: '#FFFFFF',
-    fontFamily: fonts.display,
-    fontSize: 24,
-    marginTop: -1,
   },
   profileText: { flex: 1 },
   profileName: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 17 },

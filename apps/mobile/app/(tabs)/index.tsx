@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Alert,
+  Image,
   Linking,
   Pressable,
   RefreshControl,
@@ -38,10 +39,8 @@ export default function RadarScreen() {
   const router = useRouter()
   const { cardId } = useLocalSearchParams<{ cardId?: string }>()
   const { account } = useSeekerWallet()
-  const { cards, market, insights, skr, isDemo, isFetching, refetch } = useOpportunities()
+  const { cards, market, skr, isDemo, isFetching, refetch } = useOpportunities()
   const [notional, setNotional] = useState(1_000)
-  const [pulseOpen, setPulseOpen] = useState(false)
-  const insight = insights?.[0]
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
   const [previewCard, setPreviewCard] = useState<Opportunity | null>(null)
@@ -116,9 +115,11 @@ export default function RadarScreen() {
         >
           <View style={styles.header}>
             <View style={styles.brandRow}>
-              <View style={styles.logo}>
-                <Text style={styles.logoText}>P</Text>
-              </View>
+              <Image
+                accessibilityLabel="Pearch logo"
+                source={require('../../assets/images/logo-circle.png')}
+                style={styles.logo}
+              />
               <View style={styles.brandText}>
                 <Text style={styles.brand}>PEARCH</Text>
                 <Text style={styles.tagline}>yield radar for Solana</Text>
@@ -229,25 +230,6 @@ export default function RadarScreen() {
             />
           ) : null}
 
-          {insight ? (
-            <Pressable
-              onPress={() => setPulseOpen((open) => !open)}
-              style={({ pressed }) => [styles.pulseCard, pressed ? styles.pressed : null]}
-            >
-              <View style={styles.pulseTop}>
-                <Ionicons color="#A9C0FF" name="sparkles-outline" size={13} />
-                <Text style={styles.pulseLabel}>MARKET PULSE</Text>
-                <View style={styles.statusSpacer} />
-                <Text style={styles.marketSource}>CoinGecko</Text>
-              </View>
-              <Text numberOfLines={pulseOpen ? undefined : 1} style={styles.pulseTitle}>
-                {insight.title}
-              </Text>
-              {pulseOpen ? <Text style={styles.pulseBody}>{insight.description}</Text> : null}
-              <Text style={styles.pulseMore}>{pulseOpen ? 'Show less' : 'Read more'}</Text>
-            </Pressable>
-          ) : null}
-
           <Text style={styles.attribution}>
             Market data by CoinGecko · protocol data from Kamino, MarginFi, Marinade, Jito, Sanctum
           </Text>
@@ -296,18 +278,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   logo: {
-    alignItems: 'center',
-    backgroundColor: '#4460EE',
-    borderRadius: 12,
+    borderRadius: 17,
     height: 34,
-    justifyContent: 'center',
     width: 34,
-  },
-  logoText: {
-    color: '#FFFFFF',
-    fontFamily: fonts.display,
-    fontSize: 20,
-    marginTop: -1,
   },
   brandText: { flex: 1 },
   brand: {
@@ -419,44 +392,6 @@ const styles = StyleSheet.create({
     color: colors.textFaint,
     fontFamily: fonts.body,
     fontSize: 8,
-  },
-  pulseCard: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderRadius: 16,
-    borderWidth: 1,
-    gap: 5,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-  },
-  pulseTop: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6,
-  },
-  pulseLabel: {
-    color: colors.textFaint,
-    fontFamily: fonts.bodySemi,
-    fontSize: 9,
-    letterSpacing: 1.2,
-  },
-  pulseTitle: {
-    color: colors.text,
-    fontFamily: fonts.bodySemi,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  pulseBody: {
-    color: colors.textDim,
-    fontFamily: fonts.body,
-    fontSize: 11,
-    lineHeight: 16,
-  },
-  pulseMore: {
-    color: '#A9C0FF',
-    fontFamily: fonts.bodySemi,
-    fontSize: 10,
-    marginTop: 1,
   },
   notionalBlock: {
     alignItems: 'center',
