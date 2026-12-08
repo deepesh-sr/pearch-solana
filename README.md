@@ -55,6 +55,7 @@ Wallet connection uses **Solflare / Phantom / Seed Vault** (any MWA wallet). No 
 
 Swap preview: `screenshots/06-swap-preview.png` (sample wallet, simulation passed).
 Seeker SKR bonus: `screenshots/07-seeker-skr.png`.
+Local alert + deep link: `screenshots/08-alert.png` and `screenshots/09-alert-open.png`.
 
 Design system: `apps/mobile/theme/tokens.ts` · phases: `../milestone-mobile.md`.
 

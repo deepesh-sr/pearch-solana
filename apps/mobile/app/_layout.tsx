@@ -1,6 +1,8 @@
-import { Stack } from 'expo-router'
+import { Stack, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts } from 'expo-font'
+import * as Notifications from 'expo-notifications'
+import { useEffect } from 'react'
 import {
   SpaceGrotesk_500Medium,
   SpaceGrotesk_600SemiBold,
@@ -16,6 +18,7 @@ import { AppProviders } from '@/components/app-providers'
 import { colors } from '@/theme/tokens'
 
 export default function RootLayout() {
+  const router = useRouter()
   const [loaded] = useFonts({
     SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,
@@ -24,6 +27,18 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
   })
+
+  useEffect(() => {
+    const openCard = (response: Notifications.NotificationResponse | null) => {
+      const cardId = response?.notification.request.content.data?.cardId
+      if (typeof cardId === 'string' && cardId.length > 0) {
+        router.push({ pathname: '/', params: { cardId } })
+      }
+    }
+    const sub = Notifications.addNotificationResponseReceivedListener(openCard)
+    void Notifications.getLastNotificationResponseAsync().then(openCard)
+    return () => sub.remove()
+  }, [router])
 
   if (!loaded) return null
 

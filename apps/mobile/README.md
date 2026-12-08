@@ -50,6 +50,13 @@ data/                    API mapping + demo fallback
 - Card shows APY in SKR, not USD, with price risk, inflation-funded and 48h cooldown labels.
 - Tapping opens the official staking portal.
 
+## Alerts (M7)
+
+- `expo-notifications` local alert from Profile -> Test alert.
+- Tap notification -> deep link -> card sheet.
+- Remote FCM is not wired yet; it needs your Firebase project and backend credentials.
+- Android channel `pearch-alerts` uses HIGH importance.
+
 ## Design rules (locked)
 
 - Size by expected **USD/year**, 6 equal squares in a 2x3 grid. High risk never gets `TOP`.

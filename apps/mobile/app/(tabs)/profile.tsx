@@ -6,8 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { GradientButton } from '@/components/ui/gradient-button'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { DEMO_OPPORTUNITIES } from '@/data/demo'
+import { scheduleDemoAlert } from '@/utils/notifications'
 import { colors, fonts } from '@/theme/tokens'
-import { formatAddress } from '@/utils/format'
+import { formatAddress, formatUsd } from '@/utils/format'
 
 function SettingRow({
   icon,
@@ -38,6 +40,7 @@ export default function ProfileScreen() {
   const { account, chain, connect, disconnect } = useSeekerWallet()
   const [alerts, setAlerts] = useState(true)
   const [demoMode, setDemoMode] = useState(true)
+  const [sendingAlert, setSendingAlert] = useState(false)
 
   const onWalletPress = async () => {
     try {
@@ -51,6 +54,25 @@ export default function ProfileScreen() {
         'Wallet did not connect',
         'Install Solflare (or another Mobile Wallet Adapter wallet) on this device, then try again. Emulators need a wallet APK too.',
       )
+    }
+  }
+
+  const onTestAlert = async () => {
+    if (sendingAlert) return
+    setSendingAlert(true)
+    try {
+      const card = DEMO_OPPORTUNITIES[0]
+      const yearly = Math.round((1_000 * (card.netBps ?? 0)) / 10_000)
+      await scheduleDemoAlert({
+        cardId: card.id,
+        title: `Pearch: ${card.title}`,
+        body: `${card.asset} est. ${formatUsd(yearly)} per year. Tap to review.`,
+      })
+      Alert.alert('Test alert scheduled', 'Background the app and wait about 3 seconds, then tap the alert.')
+    } catch (e) {
+      Alert.alert('Could not schedule alert', String(e).replace(/^Error:\s*/, ''))
+    } finally {
+      setSendingAlert(false)
     }
   }
 
@@ -120,6 +142,22 @@ export default function ProfileScreen() {
                     trackColor={{ false: 'rgba(255,255,255,0.12)', true: 'rgba(94,234,212,0.32)' }}
                     value={alerts}
                   />
+                }
+              />
+              <View style={styles.divider} />
+              <SettingRow
+                icon="notifications-outline"
+                label="Test alert"
+                right={
+                  <Pressable
+                    disabled={sendingAlert}
+                    onPress={() => void onTestAlert()}
+                    style={({ pressed }) => [styles.testButton, pressed ? styles.pressed : null]}
+                  >
+                    <Text style={styles.testButtonText}>
+                      {sendingAlert ? 'Sending' : 'Send'}
+                    </Text>
+                  </Pressable>
                 }
               />
               <View style={styles.divider} />
@@ -267,6 +305,20 @@ const styles = StyleSheet.create({
   rowLabel: { color: colors.text, flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12 },
   rowRight: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   rowValue: { color: colors.textDim, fontFamily: fonts.body, fontSize: 11 },
+  pressed: { opacity: 0.72 },
+  testButton: {
+    backgroundColor: 'rgba(94,234,212,0.10)',
+    borderColor: 'rgba(94,234,212,0.28)',
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  testButtonText: {
+    color: colors.positive,
+    fontFamily: fonts.bodySemi,
+    fontSize: 10,
+  },
   divider: { backgroundColor: colors.line, height: 1, marginLeft: 52 },
   legal: {
     backgroundColor: 'rgba(255,255,255,0.03)',

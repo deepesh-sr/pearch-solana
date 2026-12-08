@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
 import * as Haptics from 'expo-haptics'
-import { useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useRouter, useLocalSearchParams } from 'expo-router'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Alert,
   Linking,
@@ -23,6 +23,7 @@ import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
 import { TransactionPreviewSheet } from '@/components/pearch/transaction-preview-sheet'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { useOpportunities } from '@/data/use-opportunities'
+import { DEMO_OPPORTUNITIES } from '@/data/demo'
 import type { Opportunity } from '@/data/types'
 import { colors, fonts, type SectionKey } from '@/theme/tokens'
 import { formatAddress, formatUsd } from '@/utils/format'
@@ -37,6 +38,7 @@ type Filter = 'all' | SectionKey
 
 export default function RadarScreen() {
   const router = useRouter()
+  const { cardId } = useLocalSearchParams<{ cardId?: string }>()
   const { account } = useSeekerWallet()
   const { cards, market, insights, skr, isDemo, isFetching, refetch } = useOpportunities()
   const [notional, setNotional] = useState(1_000)
@@ -67,6 +69,16 @@ export default function RadarScreen() {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     setSelected(card)
   }
+
+  useEffect(() => {
+    const id = Array.isArray(cardId) ? cardId[0] : cardId
+    if (!id) return
+    const card = [...cards, ...DEMO_OPPORTUNITIES].find((item) => item.id === id)
+    if (card) {
+      setSelected(card)
+      router.setParams({ cardId: '' })
+    }
+  }, [cardId, cards, router])
 
   return (
     <View style={styles.root}>
