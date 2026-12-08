@@ -100,7 +100,7 @@ export default function ProfileScreen() {
             onPress={() => void onWalletPress()}
           />
           <Text style={styles.walletHint}>
-            Works with Solflare, Phantom, Seed Vault — any Mobile Wallet Adapter wallet.
+            Works with Solflare, Phantom, Seed Vault, and any Mobile Wallet Adapter wallet.
           </Text>
 
           <View style={styles.group}>
@@ -108,7 +108,7 @@ export default function ProfileScreen() {
             <View style={styles.groupBody}>
               <SettingRow icon="globe-outline" label="Network" value={chain === 'solana:mainnet' ? 'Mainnet' : chain} />
               <View style={styles.divider} />
-              <SettingRow icon="cash-outline" label="Currency" value="INR ₹" />
+              <SettingRow icon="cash-outline" label="Currency" value="USD (USDC)" />
               <View style={styles.divider} />
               <SettingRow
                 icon="notifications-outline"

@@ -21,12 +21,12 @@ import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { useOpportunities } from '@/data/use-opportunities'
 import type { Opportunity } from '@/data/types'
 import { colors, fonts, sections, type SectionKey } from '@/theme/tokens'
-import { formatAddress, timeAgo } from '@/utils/format'
+import { formatAddress, formatUsd, timeAgo } from '@/utils/format'
 
 const NOTIONALS = [
-  { value: 10_000, label: '₹10k' },
-  { value: 1_00_000, label: '₹1L' },
-  { value: 10_00_000, label: '₹10L' },
+  { value: 100, label: '$100' },
+  { value: 1_000, label: '$1k' },
+  { value: 10_000, label: '$10k' },
 ] as const
 
 type Filter = 'all' | SectionKey
@@ -34,8 +34,8 @@ type Filter = 'all' | SectionKey
 export default function RadarScreen() {
   const router = useRouter()
   const { account } = useSeekerWallet()
-  const { cards, isDemo, isFetching, refetch, checkedAt } = useOpportunities()
-  const [notional, setNotional] = useState(1_00_000)
+  const { cards, market, insights, isDemo, isFetching, refetch, checkedAt } = useOpportunities()
+  const [notional, setNotional] = useState(1_000)
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
 
@@ -107,7 +107,7 @@ export default function RadarScreen() {
               <Text style={styles.headlineAccent}>work harder.</Text>
             </Text>
             <Text style={styles.sub}>
-              Live Solana opportunities, ranked by real rupees. Risk on every card.
+              Live Solana opportunities, ranked by real dollars. Risk on every card.
             </Text>
 
             <View style={styles.statusRow}>
@@ -118,6 +118,24 @@ export default function RadarScreen() {
               <View style={styles.statusSpacer} />
               <Ionicons color={colors.textFaint} name="shield-checkmark-outline" size={13} />
               <Text style={styles.statusText}>no auto-sign</Text>
+            </View>
+
+            <View style={styles.marketStrip}>
+              <View style={styles.marketLeft}>
+                <Text style={styles.marketLabel}>SOL</Text>
+                <Text style={styles.marketValue}>{formatUsd(market.solUsd, { decimals: 2 })}</Text>
+              </View>
+              <Text
+                style={[
+                  styles.marketChange,
+                  { color: market.change24hPct >= 0 ? colors.positive : colors.negative },
+                ]}
+              >
+                {market.change24hPct >= 0 ? '+' : ''}
+                {market.change24hPct.toFixed(2)}% 24h
+              </Text>
+              <View style={styles.statusSpacer} />
+              <Text style={styles.marketSource}>CoinGecko</Text>
             </View>
           </View>
 
@@ -206,13 +224,14 @@ export default function RadarScreen() {
 
       <OpportunitySheet
         card={selected}
+        insights={insights}
         notional={notional}
         onClose={() => setSelected(null)}
         onPreview={(card) => {
           setSelected(null)
           Alert.alert(
             'Simulation comes next',
-            `Next phase previews the exact transaction for ${card.title} — send, receive, fee and risk — before your wallet signs.`,
+            `Next phase previews the exact transaction for ${card.title}: send, receive, fee and risk, before your wallet signs.`,
           )
         }}
       />
@@ -321,6 +340,44 @@ const styles = StyleSheet.create({
     fontSize: 9,
   },
   statusSpacer: { flex: 1 },
+  marketStrip: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.035)',
+    borderColor: colors.line,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  marketLeft: {
+    alignItems: 'baseline',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  marketLabel: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+  marketValue: {
+    color: colors.text,
+    fontFamily: fonts.displaySemi,
+    fontSize: 15,
+    fontVariant: ['tabular-nums'],
+  },
+  marketChange: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 10,
+  },
+  marketSource: {
+    color: colors.textFaint,
+    fontFamily: fonts.body,
+    fontSize: 8,
+  },
   notionalBlock: {
     backgroundColor: 'rgba(255,255,255,0.035)',
     borderColor: colors.line,

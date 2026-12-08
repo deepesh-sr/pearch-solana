@@ -1,23 +1,34 @@
 import { Ionicons } from '@expo/vector-icons'
+import { useEffect, useState } from 'react'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GradientButton } from '@/components/ui/gradient-button'
 import { RiskBadge } from '@/components/ui/risk-badge'
 import { colors, fonts, radii, sections } from '@/theme/tokens'
-import type { Opportunity } from '@/data/types'
-import { formatBps, formatInr, formatPct, timeAgo } from '@/utils/format'
+import type { Insight, Opportunity } from '@/data/types'
+import { formatBps, formatPct, formatUsd, timeAgo } from '@/utils/format'
 
 interface OpportunitySheetProps {
   card: Opportunity | null
   notional: number
+  insights?: Insight[]
   onClose: () => void
   onPreview: (card: Opportunity) => void
 }
 
-export function OpportunitySheet({ card, notional, onClose, onPreview }: OpportunitySheetProps) {
+export function OpportunitySheet({ card, notional, insights, onClose, onPreview }: OpportunitySheetProps) {
   const insets = useSafeAreaInsets()
+  const [summaryOpen, setSummaryOpen] = useState(false)
+  const [insightOpen, setInsightOpen] = useState(false)
+
+  useEffect(() => {
+    setSummaryOpen(false)
+    setInsightOpen(false)
+  }, [card?.id])
+
   if (!card) return null
   const palette = sections[card.section]
+  const insight = insights?.[0]
   const netYear =
     card.annualizable && card.netBps !== null ? Math.round((notional * card.netBps) / 10_000) : null
 
@@ -53,10 +64,10 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
             </View>
 
             <View style={styles.amountBlock}>
-              <Text style={styles.kicker}>IF YOU MOVE {formatInr(notional)}</Text>
+              <Text style={styles.kicker}>IF YOU MOVE {formatUsd(notional)}</Text>
               {netYear !== null ? (
                 <View style={styles.amountRow}>
-                  <Text style={styles.amount}>{formatInr(netYear)}</Text>
+                  <Text style={styles.amount}>{formatUsd(netYear)}</Text>
                   <Text style={styles.perYear}>/year</Text>
                 </View>
               ) : (
@@ -90,11 +101,42 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
 
             <View style={styles.sectionBlock}>
               <Text style={styles.blockTitle}>Why this showed up</Text>
-              <Text style={styles.summary}>{card.summary}</Text>
+              <Text numberOfLines={summaryOpen ? undefined : 2} style={styles.summary}>
+                {card.summary}
+              </Text>
+              <Pressable hitSlop={8} onPress={() => setSummaryOpen((open) => !open)}>
+                <Text style={[styles.readMore, { color: palette.hue }]}>
+                  {summaryOpen ? 'Show less' : 'Read more'}
+                </Text>
+              </Pressable>
             </View>
+
+            {insight ? (
+              <View style={styles.sectionBlock}>
+                <Text style={styles.blockTitle}>CoinGecko context</Text>
+                <Text numberOfLines={insightOpen ? undefined : 2} style={styles.insightTitle}>
+                  {insight.title}
+                </Text>
+                <Text numberOfLines={insightOpen ? undefined : 2} style={styles.summary}>
+                  {insight.description}
+                </Text>
+                <Pressable hitSlop={8} onPress={() => setInsightOpen((open) => !open)}>
+                  <Text style={[styles.readMore, { color: palette.hue }]}>
+                    {insightOpen ? 'Show less' : 'Read more'}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
 
             <View style={styles.sectionBlock}>
               <Text style={styles.blockTitle}>Risk check</Text>
+              {card.riskMetrics?.volatility30d !== null &&
+              card.riskMetrics?.volatility30d !== undefined ? (
+                <Text style={styles.metricsText}>
+                  CoinGecko 30d: volatility {formatPct(card.riskMetrics.volatility30d)}, max drawdown{' '}
+                  {formatPct(card.riskMetrics.maxDrawdown30d)}
+                </Text>
+              ) : null}
               <View style={styles.riskList}>
                 {card.risks.length ? (
                   card.risks.map((risk) => (
@@ -293,6 +335,23 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 12,
     lineHeight: 19,
+  },
+  insightTitle: {
+    color: colors.text,
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  readMore: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 11,
+    marginTop: 1,
+  },
+  metricsText: {
+    color: colors.textDim,
+    fontFamily: fonts.body,
+    fontSize: 11,
+    lineHeight: 16,
   },
   riskList: {
     flexDirection: 'row',

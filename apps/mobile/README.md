@@ -38,8 +38,8 @@ data/                    API mapping + demo fallback
 
 ## Design rules (locked)
 
-- Size by expected **₹/year**, 3 tiers only (S/M/L); high risk never hero.
-- Notional chips ₹10k / ₹1L / ₹10L before wallet connect.
+- Size by expected **USD/year**, 3 tiers only (S/M/L); high risk never hero.
+- Notional chips $100 / $1k / $10k before wallet connect. Base is USDC.
 - One primary action per card; detail is a bottom sheet, no extra pages.
 - Section hues: lending teal · staking violet · LP blue · RWA rose.
 - Dark base, fluid gradients, WCAG AA contrast, never color-only risk.

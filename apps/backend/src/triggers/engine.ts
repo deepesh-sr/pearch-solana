@@ -2,6 +2,28 @@ import type { OpportunityCard } from "@pearch/shared";
 import { getRatesAggregate } from "../services/rates.js";
 import { buildCards, RULES } from "./rules.js";
 import { upsertCard } from "../lib/db.js";
+import { fetchRiskForAsset } from "../fetchers/coingecko.js";
+
+async function attachRisk(cards: OpportunityCard[]): Promise<OpportunityCard[]> {
+  const assets = [
+    ...new Set(
+      cards
+        .map((card) => card.alternative?.asset ?? card.current?.asset)
+        .filter((asset): asset is string => Boolean(asset)),
+    ),
+  ];
+  const entries = await Promise.all(
+    assets.map(async (asset) => {
+      const risk = await fetchRiskForAsset(asset).catch(() => null);
+      return [asset, risk] as const;
+    }),
+  );
+  const riskByAsset = new Map(entries);
+  return cards.map((card) => {
+    const asset = card.alternative?.asset ?? card.current?.asset;
+    return { ...card, riskMetrics: asset ? riskByAsset.get(asset) ?? undefined : undefined };
+  });
+}
 
 export interface EvaluationResult {
   evaluatedAt: string;
@@ -18,7 +40,7 @@ export interface EvaluationResult {
  */
 export async function evaluateTriggers(): Promise<EvaluationResult> {
   const res = await getRatesAggregate();
-  const candidates = buildCards(res.rates);
+  const candidates = await attachRisk(buildCards(res.rates));
   const bucket = Math.floor(Date.now() / RULES.cooldownMs);
   const newCards: OpportunityCard[] = [];
   for (const c of candidates) {

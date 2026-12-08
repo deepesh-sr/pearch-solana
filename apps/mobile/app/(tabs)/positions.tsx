@@ -5,8 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { GradientCard } from '@/components/ui/gradient-card'
 import { RiskBadge } from '@/components/ui/risk-badge'
+import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { usePortfolio } from '@/data/use-portfolio'
 import { colors, fonts, sections, type RiskTier, type SectionKey } from '@/theme/tokens'
-import { formatInr, formatPct } from '@/utils/format'
+import { formatPct, formatUsd } from '@/utils/format'
 
 interface Position {
   id: string
@@ -26,7 +28,7 @@ const POSITIONS: Position[] = [
     section: 'lending',
     protocol: 'Kamino',
     asset: 'USDC',
-    amount: 42_000,
+    amount: 4_200,
     apy: 0.0304,
     riskTier: 'low',
     note: 'rate fell 70 bps vs 30d avg',
@@ -36,17 +38,17 @@ const POSITIONS: Position[] = [
     section: 'lending',
     protocol: 'MarginFi',
     asset: 'SOL',
-    amount: 18_000,
+    amount: 1_800,
     apy: 0.0454,
     riskTier: 'medium',
-    note: 'smaller pool — watch liquidity',
+    note: 'smaller pool, watch liquidity',
   },
   {
     id: 'marinade-msol',
     section: 'staking',
     protocol: 'Marinade',
     asset: 'mSOL',
-    amount: 7_200,
+    amount: 720,
     apy: 0.0355,
     riskTier: 'low',
     units: '1.24 mSOL',
@@ -54,57 +56,134 @@ const POSITIONS: Position[] = [
   },
 ]
 
-const IDLE = 12_000
+const IDLE = 1_200
 
 export default function PositionsScreen() {
-  const total = POSITIONS.reduce((sum, position) => sum + position.amount, 0) + IDLE
-  const deployed = total - IDLE
-  const yearly = POSITIONS.reduce((sum, position) => sum + position.amount * position.apy, 0)
+  const { account } = useSeekerWallet()
+  const { data: portfolioData } = usePortfolio(account?.address)
+  const portfolio = portfolioData?.portfolio
+  const demoTotal = POSITIONS.reduce((sum, position) => sum + position.amount, 0) + IDLE
+  const demoDeployed = demoTotal - IDLE
+  const demoYearly = POSITIONS.reduce((sum, position) => sum + position.amount * position.apy, 0)
 
   return (
     <View style={styles.root}>
       <AuroraBackground />
       <SafeAreaView edges={['top']} style={styles.safe}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <View>
               <Text style={styles.eyebrow}>YOUR MONEY</Text>
               <Text style={styles.title}>Positions</Text>
             </View>
             <View style={styles.demoChip}>
-              <View style={styles.demoDot} />
-              <Text style={styles.demoText}>Demo</Text>
+              <View style={[styles.demoDot, portfolio ? styles.liveDot : null]} />
+              <Text style={[styles.demoText, portfolio ? styles.liveText : null]}>
+                {portfolio ? 'CoinGecko' : 'Demo'}
+              </Text>
             </View>
           </View>
 
-          <GradientCard section="lending" size="hero" style={styles.summaryCard}>
-            <View style={styles.summaryTop}>
-              <Text style={styles.summaryLabel}>TOTAL WATCHED</Text>
-              <Ionicons color={colors.textDim} name="eye-outline" size={16} />
-            </View>
-            <View>
-              <Text style={styles.summaryAmount}>{formatInr(total)}</Text>
-              <Text style={styles.summarySub}>
-                {formatInr(deployed, { compact: true })} deployed · {formatInr(IDLE, { compact: true })} idle
-              </Text>
-            </View>
-            <View style={styles.summaryBottom}>
+          {portfolio ? (
+            <GradientCard section="lending" size="hero" style={styles.summaryCard}>
+              <View style={styles.summaryTop}>
+                <Text style={styles.summaryLabel}>WALLET VALUE</Text>
+                <Ionicons color={colors.textDim} name="wallet-outline" size={16} />
+              </View>
               <View>
-                <Text style={styles.summaryLabel}>EST. YEARLY</Text>
-                <Text style={styles.summaryYear}>{formatInr(yearly)}</Text>
+                <Text style={styles.summaryAmount}>{formatUsd(portfolio.totalValueUsd)}</Text>
+                <Text style={styles.summarySub}>
+                  {portfolio.holdingsCount} tokens · {portfolio.address.slice(0, 4)}...{portfolio.address.slice(-4)}
+                </Text>
               </View>
-              <View style={styles.summaryRight}>
-                <Text style={styles.summaryLabel}>BLENDED APY</Text>
-                <Text style={styles.summaryYear}>{formatPct(yearly / total)}</Text>
+              <View style={styles.summaryBottom}>
+                <View>
+                  <Text style={styles.summaryLabel}>REALIZED PNL</Text>
+                  <Text
+                    style={[
+                      styles.summaryYear,
+                      { color: (portfolio.pnl?.realizedUsd ?? 0) >= 0 ? colors.positive : colors.negative },
+                    ]}
+                  >
+                    {portfolio.pnl ? formatUsd(portfolio.pnl.realizedUsd) : '-'}
+                  </Text>
+                </View>
+                <View style={styles.summaryRight}>
+                  <Text style={styles.summaryLabel}>UNREALIZED PNL</Text>
+                  <Text
+                    style={[
+                      styles.summaryYear,
+                      { color: (portfolio.pnl?.unrealizedUsd ?? 0) >= 0 ? colors.positive : colors.negative },
+                    ]}
+                  >
+                    {portfolio.pnl ? formatUsd(portfolio.pnl.unrealizedUsd) : '-'}
+                  </Text>
+                </View>
               </View>
-            </View>
-          </GradientCard>
+            </GradientCard>
+          ) : (
+            <GradientCard section="lending" size="hero" style={styles.summaryCard}>
+              <View style={styles.summaryTop}>
+                <Text style={styles.summaryLabel}>TOTAL WATCHED</Text>
+                <Ionicons color={colors.textDim} name="eye-outline" size={16} />
+              </View>
+              <View>
+                <Text style={styles.summaryAmount}>{formatUsd(demoTotal)}</Text>
+                <Text style={styles.summarySub}>
+                  {formatUsd(demoDeployed, { compact: true })} deployed · {formatUsd(IDLE, { compact: true })} idle
+                </Text>
+              </View>
+              <View style={styles.summaryBottom}>
+                <View>
+                  <Text style={styles.summaryLabel}>EST. YEARLY</Text>
+                  <Text style={styles.summaryYear}>{formatUsd(demoYearly)}</Text>
+                </View>
+                <View style={styles.summaryRight}>
+                  <Text style={styles.summaryLabel}>BLENDED APY</Text>
+                  <Text style={styles.summaryYear}>{formatPct(demoYearly / demoTotal)}</Text>
+                </View>
+              </View>
+            </GradientCard>
+          )}
+
+          {portfolio ? (
+            <>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Top holdings</Text>
+                <Text style={styles.sectionCount}>CoinGecko</Text>
+              </View>
+              <View style={styles.holdingsCard}>
+                {portfolio.topHoldings.slice(0, 5).map((holding, index) => (
+                  <View key={`${holding.symbol}-${index}`} style={styles.holdingRow}>
+                    <View style={styles.holdingIcon}>
+                      <Text style={styles.holdingIconText}>{holding.symbol.slice(0, 2)}</Text>
+                    </View>
+                    <View style={styles.holdingName}>
+                      <Text style={styles.holdingTitle}>{holding.symbol}</Text>
+                      <Text style={styles.holdingSub}>{holding.name}</Text>
+                    </View>
+                    <View style={styles.holdingValue}>
+                      <Text style={styles.holdingAmount}>{formatUsd(holding.valueUsd, { compact: true })}</Text>
+                      {holding.change24hPct !== null ? (
+                        <Text
+                          style={[
+                            styles.holdingChange,
+                            { color: holding.change24hPct >= 0 ? colors.positive : colors.negative },
+                          ]}
+                        >
+                          {holding.change24hPct >= 0 ? '+' : ''}
+                          {holding.change24hPct.toFixed(2)}%
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : null}
 
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Deployed</Text>
+            <Text style={styles.sectionTitle}>{portfolio ? 'Deployed (demo)' : 'Deployed'}</Text>
             <Text style={styles.sectionCount}>{POSITIONS.length} positions</Text>
           </View>
 
@@ -118,9 +197,7 @@ export default function PositionsScreen() {
                   <Text style={styles.positionTitle}>
                     {position.protocol} · {position.asset}
                   </Text>
-                  <Text style={styles.positionUnits}>
-                    {position.units ?? formatInr(position.amount)}
-                  </Text>
+                  <Text style={styles.positionUnits}>{position.units ?? formatUsd(position.amount)}</Text>
                 </View>
                 <RiskBadge tier={position.riskTier} />
               </View>
@@ -128,7 +205,7 @@ export default function PositionsScreen() {
               <View style={styles.positionStats}>
                 <View>
                   <Text style={styles.statLabel}>VALUE</Text>
-                  <Text style={styles.statValue}>{formatInr(position.amount)}</Text>
+                  <Text style={styles.statValue}>{formatUsd(position.amount)}</Text>
                 </View>
                 <View>
                   <Text style={styles.statLabel}>APY</Text>
@@ -137,7 +214,7 @@ export default function PositionsScreen() {
                 <View>
                   <Text style={styles.statLabel}>EST. / YR</Text>
                   <Text style={[styles.statValue, styles.statPositive]}>
-                    +{formatInr(position.amount * position.apy)}
+                    +{formatUsd(position.amount * position.apy)}
                   </Text>
                 </View>
               </View>
@@ -154,7 +231,7 @@ export default function PositionsScreen() {
                   colors={[sections[position.section].hue, 'rgba(255,255,255,0.10)']}
                   end={{ x: 1, y: 0 }}
                   start={{ x: 0, y: 0 }}
-                  style={[styles.barFill, { width: `${Math.min(100, (position.amount / deployed) * 100)}%` }]}
+                  style={[styles.barFill, { width: `${Math.min(100, (position.amount / demoDeployed) * 100)}%` }]}
                 />
               </View>
             </GradientCard>
@@ -163,7 +240,7 @@ export default function PositionsScreen() {
           <View style={styles.idleCard}>
             <View>
               <Text style={styles.idleTitle}>Idle USDC</Text>
-              <Text style={styles.idleSub}>Not earning yet · {formatInr(IDLE)}</Text>
+              <Text style={styles.idleSub}>Not earning yet · {formatUsd(IDLE)}</Text>
             </View>
             <View style={styles.idleBadge}>
               <Text style={styles.idleBadgeText}>0%</Text>
@@ -171,7 +248,9 @@ export default function PositionsScreen() {
           </View>
 
           <Text style={styles.footnote}>
-            Demo positions until wallet connect. Once connected, this screen reads your real balances.
+            {portfolio
+              ? 'Wallet value and PnL from CoinGecko. Deployed positions are demo until protocol position reads land.'
+              : 'Demo positions until wallet connect. Once connected, CoinGecko fills real balances and PnL.'}
           </Text>
         </ScrollView>
       </SafeAreaView>
@@ -214,7 +293,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   demoDot: { backgroundColor: colors.riskMed, borderRadius: 999, height: 6, width: 6 },
+  liveDot: { backgroundColor: colors.positive },
   demoText: { color: colors.riskMed, fontFamily: fonts.bodyMedium, fontSize: 10 },
+  liveText: { color: colors.positive },
   summaryCard: { minHeight: 196 },
   summaryTop: {
     alignItems: 'center',
@@ -256,6 +337,37 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 15 },
   sectionCount: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 10 },
+  holdingsCard: {
+    backgroundColor: 'rgba(255,255,255,0.035)',
+    borderColor: colors.line,
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  holdingRow: {
+    alignItems: 'center',
+    borderBottomColor: colors.line,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+  },
+  holdingIcon: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 9,
+    height: 28,
+    justifyContent: 'center',
+    width: 28,
+  },
+  holdingIconText: { color: colors.textDim, fontFamily: fonts.bodySemi, fontSize: 9 },
+  holdingName: { flex: 1 },
+  holdingTitle: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 12 },
+  holdingSub: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 9, marginTop: 1 },
+  holdingValue: { alignItems: 'flex-end' },
+  holdingAmount: { color: colors.text, fontFamily: fonts.displayMedium, fontSize: 12 },
+  holdingChange: { fontFamily: fonts.bodyMedium, fontSize: 9, marginTop: 1 },
   positionTop: { alignItems: 'center', flexDirection: 'row', gap: 9 },
   positionIcon: {
     alignItems: 'center',

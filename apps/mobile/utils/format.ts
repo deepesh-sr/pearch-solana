@@ -1,30 +1,34 @@
 /**
- * Indian-format currency without relying on full Intl support in Hermes.
- * 4720 -> ₹4,720 · 124000 -> ₹1,24,000
+ * USD formatting for the USDC base. 4720 -> $4,720 · 124000 -> $124,000
  */
-export function formatInr(value: number, options: { compact?: boolean } = {}): string {
-  const rounded = Math.round(value)
+export function formatUsd(
+  value: number,
+  options: { compact?: boolean; decimals?: number } = {},
+): string {
+  const decimals = options.decimals ?? 0
+  const factor = 10 ** decimals
+  const abs = Math.round(Math.abs(value) * factor) / factor
+  const sign = value < 0 ? '-' : ''
   if (options.compact) {
-    if (Math.abs(rounded) >= 1_00_00_000) return `₹${(rounded / 1_00_00_000).toFixed(1)}Cr`
-    if (Math.abs(rounded) >= 1_00_000) return `₹${(rounded / 1_00_000).toFixed(1)}L`
-    if (Math.abs(rounded) >= 1_000) return `₹${(rounded / 1_000).toFixed(1)}k`
+    if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`
+    if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`
   }
-  const sign = rounded < 0 ? '-' : ''
-  const digits = Math.abs(rounded).toString()
-  if (digits.length <= 3) return `${sign}₹${digits}`
-  const last3 = digits.slice(-3)
-  const rest = digits.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',')
-  return `${sign}₹${rest},${last3}`
+  return `${sign}$${abs.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}`
 }
 
+/** Kept for older data; UI uses USD/USDC. */
+
 export function formatBps(bps: number | null): string {
-  if (bps === null || Number.isNaN(bps)) return '—'
+  if (bps === null || Number.isNaN(bps)) return '-'
   const sign = bps > 0 ? '+' : ''
   return `${sign}${Math.round(bps)} bps`
 }
 
 export function formatPct(apy: number | null | undefined): string {
-  if (apy === null || apy === undefined) return '—'
+  if (apy === null || apy === undefined) return '-'
   return `${(apy * 100).toFixed(2)}%`
 }
 

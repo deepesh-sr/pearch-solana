@@ -4,7 +4,7 @@ import { GradientCard, type CardSize } from '@/components/ui/gradient-card'
 import { RiskBadge } from '@/components/ui/risk-badge'
 import { colors, fonts, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
-import { formatBps, formatInr, formatPct } from '@/utils/format'
+import { formatBps, formatPct, formatUsd } from '@/utils/format'
 
 interface OpportunityCardProps {
   card: Opportunity
@@ -49,7 +49,7 @@ export function OpportunityCard({ card, size, notional, onPress }: OpportunityCa
         <Text numberOfLines={1} style={[styles.title, hero ? styles.titleHero : small ? styles.titleSmall : null]}>
           {card.title}
         </Text>
-        {!small ? (
+        {hero ? (
           <Text numberOfLines={1} style={styles.subtitle}>
             {card.subtitle}
           </Text>
@@ -59,7 +59,7 @@ export function OpportunityCard({ card, size, notional, onPress }: OpportunityCa
           {netYear !== null ? (
             <>
               <Text style={[styles.amount, hero ? styles.amountHero : small ? styles.amountSmall : null]}>
-                {formatInr(netYear)}
+                {formatUsd(netYear)}
               </Text>
               <Text style={styles.perYear}>/year</Text>
             </>
@@ -75,7 +75,9 @@ export function OpportunityCard({ card, size, notional, onPress }: OpportunityCa
       </View>
 
       <View style={styles.bottomRow}>
-        <Text style={styles.note}>{netYear !== null ? 'net after fees' : 'vs 30-day average'}</Text>
+        {small ? null : (
+          <Text style={styles.note}>{netYear !== null ? 'net after fees' : 'vs 30-day average'}</Text>
+        )}
         {small ? (
           <Ionicons color={colors.textDim} name="chevron-forward" size={16} />
         ) : (

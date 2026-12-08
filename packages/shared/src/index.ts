@@ -37,6 +37,26 @@ export interface FetchError {
   message: string;
 }
 
+export interface Insight {
+  title: string;
+  description: string;
+  relatedCoinIds: string[];
+  postedAt: string;
+}
+
+export interface MarketSnapshot {
+  solUsd: number;
+  solInr: number;
+  change24hPct: number;
+  updatedAt: string;
+}
+
+export interface RiskMetrics {
+  volatility30d: number | null;
+  maxDrawdown30d: number | null;
+  source: string;
+}
+
 export interface RatesResponse {
   count: number;
   fetchedAt: string;
@@ -76,6 +96,7 @@ export interface OpportunityCard {
   alternative: RateSnapshot | null;
   netGainAfterFeesBps: number | null;
   risks: RiskTag[];
+  riskMetrics?: RiskMetrics;
   sources: string[];
   action: CardAction;
   createdAt: string;
@@ -85,5 +106,30 @@ export interface OpportunityCard {
 export interface FeedResponse {
   count: number;
   cards: OpportunityCard[];
+  attribution: string;
+  market?: MarketSnapshot;
+  insights?: Insight[];
+}
+
+export interface WalletHolding {
+  symbol: string;
+  name: string;
+  balance: number;
+  priceUsd: number;
+  valueUsd: number;
+  change24hPct: number | null;
+}
+
+export interface WalletPortfolio {
+  address: string;
+  totalValueUsd: number;
+  totalValueInr: number;
+  holdingsCount: number;
+  pnl: {
+    realizedUsd: number;
+    unrealizedUsd: number;
+  } | null;
+  topHoldings: WalletHolding[];
+  updatedAt: string;
   attribution: string;
 }
