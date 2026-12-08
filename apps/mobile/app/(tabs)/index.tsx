@@ -11,12 +11,10 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
-import { SquareOpportunityCard } from '@/components/pearch/square-opportunity-card'
 import { SolidHeroCard } from '@/components/pearch/solid-hero-card'
 import { SkrBonusCard } from '@/components/pearch/skr-bonus-card'
 import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
@@ -25,7 +23,7 @@ import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { useOpportunities } from '@/data/use-opportunities'
 import { DEMO_OPPORTUNITIES } from '@/data/demo'
 import type { Opportunity } from '@/data/types'
-import { colors, fonts, type SectionKey } from '@/theme/tokens'
+import { colors, fonts, sections, type SectionKey } from '@/theme/tokens'
 import { formatAddress, formatUsd } from '@/utils/format'
 
 const NOTIONALS = [
@@ -47,11 +45,6 @@ export default function RadarScreen() {
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
   const [previewCard, setPreviewCard] = useState<Opportunity | null>(null)
-  const { width } = useWindowDimensions()
-  const gridGap = 12
-  const cardWidth = (width - 44 - gridGap) / 2
-  const contentWidth = cardWidth * 2 + gridGap
-
   const filtered = useMemo(
     () => (filter === 'all' ? cards : cards.filter((card) => card.section === filter)),
     [cards, filter],
@@ -61,14 +54,26 @@ export default function RadarScreen() {
     () => [...filtered].sort((a, b) => (b.netBps ?? -9999) - (a.netBps ?? -9999)),
     [filtered],
   )
-  const hero = useMemo(
+  const topCard = useMemo(
     () =>
       ranked.find(
         (card) => card.riskTier !== 'high' && card.annualizable && (card.netBps ?? 0) > 0,
-      ) ?? null,
+      ) ?? ranked[0] ?? null,
     [ranked],
   )
-  const gridCards = hero ? ranked.filter((card) => card.id !== hero.id) : ranked
+  const ordered = useMemo(
+    () => (topCard ? [topCard, ...ranked.filter((card) => card.id !== topCard.id)] : ranked),
+    [ranked, topCard],
+  )
+
+  const kickerFor = (card: Opportunity) => {
+    if (card.id === topCard?.id) return 'TOP OPPORTUNITY'
+    if (card.kind === 'money_alert') {
+      return card.subtitle.toLowerCase().includes('peg') ? 'PEG DISCOUNT' : 'MONEY ALERT'
+    }
+    if (card.kind === 'yield_switch') return 'YIELD SWITCH'
+    return sections[card.section].label.toUpperCase()
+  }
 
   const openCard = (card: Opportunity) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
@@ -191,31 +196,22 @@ export default function RadarScreen() {
             />
           </ScrollView>
 
-          {hero ? (
-            <SolidHeroCard
-              card={hero}
-              notional={notional}
-              onPress={() => openCard(hero)}
-              onPreview={() => previewIfSwap(hero)}
-            />
-          ) : null}
-
-          {gridCards.length ? (
-            <View style={styles.grid}>
-              {gridCards.map((card) => (
-                <View key={card.id} style={{ width: cardWidth }}>
-                  <SquareOpportunityCard
-                    card={card}
-                    notional={notional}
-                    onPress={() => openCard(card)}
-                    onPreview={() => previewIfSwap(card)}
-                  />
-                </View>
+          {ordered.length ? (
+            <View style={styles.stack}>
+              {ordered.map((card) => (
+                <SolidHeroCard
+                  key={card.id}
+                  card={card}
+                  kicker={kickerFor(card)}
+                  notional={notional}
+                  onPress={() => openCard(card)}
+                  onPreview={() => previewIfSwap(card)}
+                />
               ))}
             </View>
           ) : null}
 
-          {!hero && !gridCards.length ? (
+          {!ordered.length ? (
             <View style={styles.empty}>
               <Ionicons color={colors.textFaint} name="sparkles-outline" size={22} />
               <Text style={styles.emptyTitle}>Nothing new in this section</Text>
@@ -229,7 +225,7 @@ export default function RadarScreen() {
             <SkrBonusCard
               skr={skr}
               onPress={() => void Linking.openURL('https://stake.solanamobile.com/')}
-              style={{ width: contentWidth }}
+              style={styles.fullWidth}
             />
           ) : null}
 
@@ -515,12 +511,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 10,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'space-between',
-  },
+  stack: { gap: 12 },
+  fullWidth: { width: '100%' },
   moreText: {
     color: colors.textFaint,
     fontFamily: fonts.body,

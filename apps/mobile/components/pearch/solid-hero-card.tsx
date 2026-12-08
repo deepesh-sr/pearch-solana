@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native'
 import { SolidCard } from '@/components/ui/solid-card'
-import { colors, fonts, riskColorOnCard, riskStyles, sections } from '@/theme/tokens'
+import { fonts, riskColorOnCard, riskStyles, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
-import { formatPct, formatUsd } from '@/utils/format'
+import { formatBps, formatPct, formatUsd } from '@/utils/format'
 
 interface SolidHeroCardProps {
   card: Opportunity
   notional: number
+  kicker: string
   onPress: () => void
   onPreview: () => void
 }
@@ -16,12 +17,16 @@ function netYearFor(card: Opportunity, notional: number): number {
   return Math.round((notional * (card.netBps ?? 0)) / 10_000)
 }
 
-export function SolidHeroCard({ card, notional, onPress, onPreview }: SolidHeroCardProps) {
+export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: SolidHeroCardProps) {
   const palette = sections[card.section]
   const risk = riskStyles[card.riskTier]
   const riskColor = riskColorOnCard(card.riskTier)
   const netYear = netYearFor(card, notional)
+  const isLoss = !card.annualizable || (card.netBps ?? 0) < 0
   const hasPreview = Boolean(card.action?.mintIn && card.action?.mintOut)
+  const apyText = card.apy !== null ? `${formatPct(card.apy)} APY` : card.subtitle
+  const amountText = isLoss ? formatBps(card.netBps) : formatUsd(netYear)
+  const rightText = isLoss && card.apy !== null ? `${formatPct(card.apy)} now` : apyText
 
   const openPreview = (event: GestureResponderEvent) => {
     event.stopPropagation?.()
@@ -34,7 +39,9 @@ export function SolidHeroCard({ card, notional, onPress, onPreview }: SolidHeroC
         <View style={[styles.iconWrap, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
           <Ionicons color={palette.solidText} name={palette.icon} size={16} />
         </View>
-        <Text style={[styles.kicker, { color: palette.solidMuted }]}>TOP OPPORTUNITY</Text>
+        <Text numberOfLines={1} style={[styles.kicker, { color: palette.solidMuted }]}>
+          {kicker}
+        </Text>
         <View style={styles.spacer} />
         <View style={[styles.riskChip, { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder }]}>
           <Ionicons color={riskColor} name={risk.icon} size={12} />
@@ -47,16 +54,22 @@ export function SolidHeroCard({ card, notional, onPress, onPreview }: SolidHeroC
       </Text>
 
       <View style={styles.amountRow}>
-        <Text style={[styles.amount, { color: palette.solidProfit }]}>{formatUsd(netYear)}</Text>
-        <Text style={[styles.perYear, { color: palette.solidMuted }]}>/year</Text>
+        <Text
+          style={[styles.amount, { color: isLoss ? palette.solidLoss : palette.solidProfit }]}
+        >
+          {amountText}
+        </Text>
+        <Text style={[styles.perYear, { color: palette.solidMuted }]}>{isLoss ? '' : '/year'}</Text>
         <View style={styles.spacer} />
-        <Text style={[styles.apy, { color: palette.solidMuted }]}>
-          {card.apy !== null ? `${formatPct(card.apy)} APY` : card.subtitle}
+        <Text numberOfLines={1} style={[styles.apy, { color: palette.solidMuted }]}>
+          {rightText}
         </Text>
       </View>
 
       <View style={styles.bottomRow}>
-        <Text style={[styles.protocol, { color: palette.solidMuted }]}>{card.protocol}</Text>
+        <Text numberOfLines={1} style={[styles.protocol, { color: palette.solidMuted }]}>
+          {card.protocol}
+        </Text>
         {hasPreview ? (
           <Pressable
             accessibilityLabel={`Preview ${card.asset} swap`}
@@ -93,6 +106,7 @@ const styles = StyleSheet.create({
     width: 28,
   },
   kicker: {
+    flexShrink: 1,
     fontFamily: fonts.bodySemi,
     fontSize: 9,
     letterSpacing: 1.2,
@@ -121,13 +135,13 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   perYear: { fontFamily: fonts.bodyMedium, fontSize: 10 },
-  apy: { fontFamily: fonts.bodyMedium, fontSize: 10 },
+  apy: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 10, textAlign: 'right' },
   bottomRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  protocol: { fontFamily: fonts.body, fontSize: 10 },
+  protocol: { flexShrink: 1, fontFamily: fonts.body, fontSize: 10 },
   arrow: {
     alignItems: 'center',
     borderRadius: 999,
