@@ -7,6 +7,7 @@ dist/
 .DS_Store
 coverage/
 .expo/
-data/
+# SQLite and server-side data only; mobile source lives in apps/mobile/data
+apps/backend/data/
 *.db
 *.db-*
