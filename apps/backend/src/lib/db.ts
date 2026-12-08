@@ -62,6 +62,22 @@ try {
   /* column already exists */
 }
 
+// Migration for DBs created before the clearer card-kind names (safe to re-run).
+// Updates kind, dedupe key, and stored payload together so no duplicates appear.
+for (const [oldKind, newKind] of [
+  ["rate_gap", "better_rate"],
+  ["position_change", "money_alert"],
+  ["rotation", "yield_switch"],
+] as const) {
+  db.prepare(
+    `UPDATE cards
+     SET kind = @newKind,
+         dedupe_key = replace(dedupe_key, @oldKind, @newKind),
+         payload = json_set(payload, '$.kind', @newKind)
+     WHERE kind = @oldKind`,
+  ).run({ oldKind, newKind });
+}
+
 const insertRateStmt = db.prepare(`
   INSERT INTO rate_history
     (protocol, asset, kind, apy, apy30d, apy30d_method, exchange_rate, market_rate, tvl_usd, risks, source, fetched_at)

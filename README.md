@@ -34,7 +34,7 @@ Marinade / Jito / Sanctum (LST rates) · Jupiter (swap quotes + txs) · Solana R
 ## Status
 
 Phase 3 trigger engine live ✅ (not yet pushed — user verification pending):
-- `GET /feed` — opportunity cards (rate gap · LST rotation · position change)
+- `GET /feed` — opportunity cards (better rate · yield switch · money alert)
 - `GET /cards/:id` — full card: current vs alternative, net bps, risks, sources, action
 - `GET /triggers/preview` — dry run + thresholds · `POST /triggers/evaluate` — manual run
 - `GET /rates` (9 snapshots) · `GET /prices` · `GET /history` (SQLite) · `GET /health`

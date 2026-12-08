@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { CARD_KINDS } from "@pearch/shared";
 import type { OpportunityCard, RateSnapshot, RiskTag } from "@pearch/shared";
 import { smoothedApy30d } from "../lib/db.js";
 
@@ -80,7 +81,7 @@ function lendingGapCards(rates: RateSnapshot[]): OpportunityCard[] {
         : "";
     cards.push(
       baseCard(
-        "rate_gap",
+        CARD_KINDS.betterRate,
         `${asset}:${best.protocol}>${incumbent.protocol}`,
         `${asset}: ${best.protocol} pays ${pct(best.apy ?? 0)} vs ${incumbent.protocol} ${pct(incumbent.apy ?? 0)} (+${gapBps} bps)`,
         `Moving ${asset} deposits from ${incumbent.protocol} to ${best.protocol} earns ~${gapBps} bps more per year. Cost: two network fees (negligible); rates float and can converge.${smallPool}`,
@@ -109,7 +110,7 @@ function rateDropCards(rates: RateSnapshot[]): OpportunityCard[] {
     if (dropBps < RULES.minRateDropBps) continue;
     cards.push(
       baseCard(
-        "position_change",
+        CARD_KINDS.moneyAlert,
         `rate-drop:${r.protocol}:${r.asset}`,
         `${r.protocol} ${r.asset} rate fell: ${pct(r.apy)} now vs ${pct(r.apy30d)} 30d avg (−${dropBps} bps)`,
         `If you deposit ${r.asset} in ${r.protocol}, you now earn ~${dropBps} bps less than the last 30-day average. Rates float with borrowing demand — check alternatives before moving.`,
@@ -132,7 +133,7 @@ function pegDiscountCards(rates: RateSnapshot[]): OpportunityCard[] {
     if (discountBps < RULES.minPegDiscountBps) continue;
     cards.push(
       baseCard(
-        "position_change",
+        CARD_KINDS.moneyAlert,
         `peg:${r.protocol}:${r.asset}`,
         `${r.asset} trades ${(discountBps / 100).toFixed(2)}% below its redeem value`,
         `Market: 1 ${r.asset} → ${r.marketRate.toFixed(6)} SOL (live Jupiter quote). On-chain redeem value: ${r.exchangeRate.toFixed(6)} SOL. Buying at a discount can pay off, but redemption takes time/fees and the gap can widen — this is not free arbitrage.`,
@@ -174,7 +175,7 @@ function rotationCards(rates: RateSnapshot[]): OpportunityCard[] {
       : "";
   return [
     baseCard(
-      "rotation",
+      CARD_KINDS.yieldSwitch,
       `lst-spread:${best.snap.asset}>${worst.snap.asset}`,
       `LST yield spread: ${best.snap.asset} ~${pct(best.yield)} vs ${worst.snap.asset} ~${pct(worst.yield)} (est.)`,
       `Smoothed 30-day market-based estimates (CoinGecko daily LST/SOL price ratios, ${RULES.smoothingSamples}-sample average). Spread ~${spreadBps} bps minus ~${RULES.estSwapCostBps} bps estimated swap cost → ~${netBps} bps net. Estimates are noisy — verify with a live quote + simulation before acting. Redemption values differ from market prices.${concentration}`,

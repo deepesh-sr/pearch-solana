@@ -46,7 +46,13 @@ export interface RatesResponse {
   notes: string[];
 }
 
-export type CardKind = "rate_gap" | "rotation" | "position_change";
+export const CARD_KINDS = {
+  betterRate: "better_rate",
+  moneyAlert: "money_alert",
+  yieldSwitch: "yield_switch",
+} as const;
+
+export type CardKind = (typeof CARD_KINDS)[keyof typeof CARD_KINDS];
 
 export interface CardAction {
   type: "move_lending" | "rotate_lst" | "buy_peg_discount" | "info";
