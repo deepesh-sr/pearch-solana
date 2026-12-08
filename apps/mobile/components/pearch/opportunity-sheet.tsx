@@ -34,6 +34,66 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
     card.asset !== 'USDT'
   const netYear =
     card.annualizable && card.netBps !== null ? Math.round((notional * card.netBps) / 10_000) : null
+  const isPeg = card.subtitle.toLowerCase().includes('peg')
+  const isLst = card.kind === 'yield_switch' || isPeg
+  const entryCostBps = isLst ? 25 : 0
+  const exitCostBps = isLst ? 25 : 0
+  const annualGain =
+    card.annualizable && card.netBps !== null ? (notional * card.netBps) / 10_000 : null
+  const dropGain = annualGain !== null ? annualGain - notional * 0.01 : null
+  const gain30 =
+    annualGain !== null
+      ? annualGain * (30 / 365) - (notional * exitCostBps) / 10_000
+      : null
+  const dailyBps = card.netBps !== null ? card.netBps / 365 : 0
+  const breakEvenDays =
+    card.annualizable && !isPeg && entryCostBps > 0 && dailyBps > 0
+      ? Math.ceil(entryCostBps / dailyBps)
+      : 0
+  const breakEvenLabel = !card.annualizable
+    ? 'n/a'
+    : isPeg
+      ? 'At exit'
+      : breakEvenDays > 0
+        ? `~${breakEvenDays} days`
+        : '<1 day'
+  const exitRoute =
+    card.kind === 'yield_switch'
+      ? 'Swap back on Jupiter'
+      : isPeg
+        ? 'Sell or redeem'
+        : 'Withdraw anytime'
+  const exitSub =
+    card.kind === 'yield_switch'
+      ? 'Instant if pool depth holds'
+      : isPeg
+        ? 'Redemption can take time'
+        : 'Protocol liquidity applies'
+  const exitCostText = isLst ? '~25 bps est.' : 'Network fee only'
+  const usd = (value: number) => formatUsd(value, { decimals: Math.abs(value) < 100 ? 2 : 0 })
+  const signed = (value: number) => `${value >= 0 ? '+' : ''}${usd(value)}`
+  const scenarioRows: { label: string; value: string; positive: boolean }[] = []
+  if (annualGain !== null) {
+    scenarioRows.push({
+      label: isPeg ? 'Discount now' : 'Base year',
+      value: signed(annualGain),
+      positive: annualGain >= 0,
+    })
+    if (!isPeg && dropGain !== null) {
+      scenarioRows.push({
+        label: 'Rate -100 bps',
+        value: signed(dropGain),
+        positive: dropGain >= 0,
+      })
+    }
+    const exitValue =
+      isPeg && annualGain !== null ? annualGain - (notional * exitCostBps) / 10_000 : gain30 ?? 0
+    scenarioRows.push({
+      label: isPeg ? 'Net after exit' : 'Exit in 30 days',
+      value: signed(exitValue),
+      positive: exitValue >= 0,
+    })
+  }
 
   return (
     <Modal animationType="slide" onRequestClose={onClose} transparent visible>
@@ -112,6 +172,57 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
                   {summaryOpen ? 'Show less' : 'Read more'}
                 </Text>
               </Pressable>
+            </View>
+
+            <View style={styles.sectionBlock}>
+              <Text style={styles.blockTitle}>Exit and scenarios</Text>
+              <View style={styles.exitPanel}>
+                <View style={styles.exitRow}>
+                  <Text style={styles.exitLabel}>EXIT ROUTE</Text>
+                  <View style={styles.exitValueWrap}>
+                    <Text style={styles.exitValue}>{exitRoute}</Text>
+                    <Text style={styles.exitSub}>{exitSub}</Text>
+                  </View>
+                </View>
+                <View style={styles.exitDivider} />
+                <View style={styles.exitRow}>
+                  <Text style={styles.exitLabel}>EXIT COST</Text>
+                  <Text style={styles.exitValue}>{exitCostText}</Text>
+                </View>
+                <View style={styles.exitDivider} />
+                <View style={styles.exitRow}>
+                  <Text style={styles.exitLabel}>BREAK-EVEN</Text>
+                  <Text style={styles.exitValue}>{breakEvenLabel}</Text>
+                </View>
+              </View>
+
+              {scenarioRows.length ? (
+                <View style={styles.scenarioPanel}>
+                  {scenarioRows.map((row, index) => (
+                    <View
+                      key={row.label}
+                      style={[styles.scenarioRow, index > 0 ? styles.scenarioRowBorder : null]}
+                    >
+                      <Text style={styles.scenarioLabel}>{row.label}</Text>
+                      <Text
+                        style={[
+                          styles.scenarioValue,
+                          { color: row.positive ? colors.positive : colors.negative },
+                        ]}
+                      >
+                        {row.value}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={styles.scenarioNote}>
+                  No yearly gain to model. This card is a rate-drop warning.
+                </Text>
+              )}
+              <Text style={styles.scenarioNote}>
+                Estimates after entry and exit costs. Quotes come before signing.
+              </Text>
             </View>
 
             <View style={styles.sectionBlock}>
@@ -339,6 +450,65 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 11,
     lineHeight: 16,
+  },
+  exitPanel: {
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+  },
+  exitRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+  },
+  exitLabel: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 8,
+    letterSpacing: 0.9,
+  },
+  exitValueWrap: { alignItems: 'flex-end', flex: 1 },
+  exitValue: {
+    color: colors.text,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 11,
+    textAlign: 'right',
+  },
+  exitSub: {
+    color: colors.textFaint,
+    fontFamily: fonts.body,
+    fontSize: 8,
+    marginTop: 1,
+    textAlign: 'right',
+  },
+  exitDivider: { backgroundColor: colors.line, height: StyleSheet.hairlineWidth },
+  scenarioPanel: {
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginTop: 8,
+    paddingHorizontal: 12,
+  },
+  scenarioRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 9,
+  },
+  scenarioRowBorder: { borderTopColor: colors.line, borderTopWidth: StyleSheet.hairlineWidth },
+  scenarioLabel: { color: colors.textDim, fontFamily: fonts.body, fontSize: 10 },
+  scenarioValue: { fontFamily: fonts.displayMedium, fontSize: 12 },
+  scenarioNote: {
+    color: colors.textFaint,
+    fontFamily: fonts.body,
+    fontSize: 9,
+    lineHeight: 13,
+    marginTop: 2,
   },
   riskList: {
     flexDirection: 'row',
