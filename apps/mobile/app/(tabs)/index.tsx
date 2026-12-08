@@ -17,6 +17,7 @@ import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
 import { OpportunityCard } from '@/components/pearch/opportunity-card'
 import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
+import { TransactionPreviewSheet } from '@/components/pearch/transaction-preview-sheet'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { useOpportunities } from '@/data/use-opportunities'
 import type { Opportunity } from '@/data/types'
@@ -40,6 +41,7 @@ export default function RadarScreen() {
   const insight = insights?.[0]
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
+  const [previewCard, setPreviewCard] = useState<Opportunity | null>(null)
 
   const filtered = useMemo(
     () => (filter === 'all' ? cards : cards.filter((card) => card.section === filter)),
@@ -249,11 +251,21 @@ export default function RadarScreen() {
         onClose={() => setSelected(null)}
         onPreview={(card) => {
           setSelected(null)
-          Alert.alert(
-            'Simulation comes next',
-            `Next phase previews the exact transaction for ${card.title}: send, receive, fee and risk, before your wallet signs.`,
-          )
+          if (card.action?.mintIn && card.action?.mintOut) {
+            setPreviewCard(card)
+          } else {
+            Alert.alert(
+              'Protocol move preview next',
+              'This card moves funds between lending protocols. The Jupiter swap preview is available on yield switch and peg cards.',
+            )
+          }
         }}
+      />
+
+      <TransactionPreviewSheet
+        card={previewCard}
+        notional={notional}
+        onClose={() => setPreviewCard(null)}
       />
     </View>
   )

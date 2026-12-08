@@ -36,6 +36,14 @@ theme/tokens.ts          colors, section hues, risk styles, type
 data/                    API mapping + demo fallback
 ```
 
+## Swap preview (M6)
+
+- `POST /tx/build` calls Jupiter v2 `/order` with `taker` and returns an unsigned transaction.
+- `POST /tx/simulate` runs the exact bytes and returns token + native SOL diffs.
+- Preview shows send, receive, signature fee, priority fee, price impact, route, and simulation status.
+- Sample-wallet preview works without funds; signing requires the user wallet.
+- Stale previews are rejected after 30s.
+
 ## Design rules (locked)
 
 - Size by expected **USD/year**, 3 tiers only (S/M/L); high risk never hero.
