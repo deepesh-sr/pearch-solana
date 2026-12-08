@@ -81,6 +81,22 @@ export default function MarketScreen() {
             </View>
           </View>
 
+          {lsts.length ? (
+            <View style={styles.lstTicker}>
+              {lsts.map((row, index) => (
+                <View key={row.id} style={styles.tickerItemWrap}>
+                  {index > 0 ? <View style={styles.tickerDivider} /> : null}
+                  <View style={styles.tickerItem}>
+                    <Text style={styles.tickerSymbol}>{row.symbol}</Text>
+                    <Text style={styles.tickerValue}>
+                      {row.sol === null ? '-' : `${row.sol.toFixed(4)} SOL`}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
           <SolidCard section="lending" style={styles.solCard}>
             <View style={styles.cardTop}>
               <View style={styles.cardTitleRow}>
@@ -134,35 +150,45 @@ export default function MarketScreen() {
             </Text>
           </SolidCard>
 
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>LST prices</Text>
+            <Text style={styles.sectionCount}>
+              {lsts.length ? '1 token in SOL' : 'Unavailable'}
+            </Text>
+          </View>
           {lsts.length ? (
-            <>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>LST prices</Text>
-                <Text style={styles.sectionCount}>1 token in SOL</Text>
-              </View>
-              <View style={styles.panel}>
-                {lsts.map((row, index) => (
-                  <View
-                    key={row.id}
-                    style={[styles.priceRowItem, index > 0 ? styles.priceRowBorder : null]}
-                  >
-                    <View style={styles.tokenIcon}>
-                      <Text style={styles.tokenIconText}>{row.symbol.slice(0, 2)}</Text>
-                    </View>
-                    <View style={styles.tokenName}>
-                      <Text style={styles.tokenSymbol}>{row.symbol}</Text>
-                      <Text style={styles.tokenSub}>
-                        {row.name} · {formatUsd(row.usd, { decimals: 2 })}
-                      </Text>
-                    </View>
-                    <Text style={styles.tokenRatio}>
-                      {row.sol === null ? '-' : `${row.sol.toFixed(4)} SOL`}
+            <View style={styles.panel}>
+              {lsts.map((row, index) => (
+                <View
+                  key={row.id}
+                  style={[styles.priceRowItem, index > 0 ? styles.priceRowBorder : null]}
+                >
+                  <View style={styles.tokenIcon}>
+                    <Text style={styles.tokenIconText}>{row.symbol.slice(0, 2)}</Text>
+                  </View>
+                  <View style={styles.tokenName}>
+                    <Text style={styles.tokenSymbol}>{row.symbol}</Text>
+                    <Text style={styles.tokenSub}>
+                      {row.name} · {formatUsd(row.usd, { decimals: 2 })}
                     </Text>
                   </View>
-                ))}
+                  <Text style={styles.tokenRatio}>
+                    {row.sol === null ? '-' : `${row.sol.toFixed(4)} SOL`}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.lstEmpty}>
+              <Ionicons color={colors.textFaint} name="cloud-offline-outline" size={18} />
+              <View style={styles.lstEmptyTextWrap}>
+                <Text style={styles.lstEmptyTitle}>LST prices unavailable</Text>
+                <Text style={styles.lstEmptyText}>
+                  Pull to refresh. SOL price and the rest of the page still work.
+                </Text>
               </View>
-            </>
-          ) : null}
+            </View>
+          )}
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Long tail</Text>
@@ -380,6 +406,31 @@ const styles = StyleSheet.create({
   sourceDot: { backgroundColor: colors.positive, borderRadius: 999, height: 6, width: 6 },
   sourceDotDemo: { backgroundColor: colors.riskMed },
   sourceText: { color: colors.textDim, fontFamily: fonts.bodyMedium, fontSize: 10 },
+  lstTicker: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+  },
+  tickerItemWrap: { alignItems: 'center', flex: 1, flexDirection: 'row' },
+  tickerDivider: { backgroundColor: colors.line, height: 18, marginRight: 8, width: 1 },
+  tickerItem: { alignItems: 'center', flex: 1, gap: 1 },
+  tickerSymbol: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 8,
+    letterSpacing: 0.5,
+  },
+  tickerValue: {
+    color: colors.text,
+    fontFamily: fonts.displayMedium,
+    fontSize: 10,
+    fontVariant: ['tabular-nums'],
+  },
   solCard: { gap: 10, paddingHorizontal: 18, paddingVertical: 16 },
   cardTop: {
     alignItems: 'center',
@@ -466,6 +517,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   laneRow: { flexDirection: 'row', gap: 7 },
+  lstEmpty: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 10,
+    padding: 14,
+  },
+  lstEmptyTextWrap: { flex: 1 },
+  lstEmptyTitle: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 11 },
+  lstEmptyText: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 9, marginTop: 2 },
   laneSummary: {
     alignItems: 'center',
     backgroundColor: colors.surface,
