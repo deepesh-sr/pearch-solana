@@ -38,24 +38,42 @@ async function chart30dUsd(id: string): Promise<MarketChart> {
 }
 
 /**
- * Realized 30d LST yield vs SOL from CoinGecko market prices:
- * annualized growth of (LST_usd / SOL_usd). Includes depeg moves — an honest
- * market-based estimate, NOT the protocol's advertised APY.
+ * Realized 30d LST yield vs SOL from CoinGecko market prices.
+ * Method: hourly prices are resampled to UTC-daily means first, then we take the
+ * annualized growth of the daily LST/SOL ratio (first full day → last day).
+ * Rationale (verified Dec 8): single-spot ratios swung mSOL 1.26% → 10.18% in hours;
+ * day-mean resampling removes intraday noise. Still market-based, includes depeg moves.
  */
 export async function lstApy30dVsSol(
   lstId: string,
 ): Promise<{ apy30d: number; method: string } | null> {
   const [lst, sol] = await Promise.all([chart30dUsd(lstId), chart30dUsd("solana")]);
-  const lp = lst.prices;
-  const sp = sol.prices;
-  if (!lp?.length || !sp?.length) return null;
-  const days = (lp[lp.length - 1][0] - lp[0][0]) / 86_400_000;
-  const start = lp[0][1] / sp[0][1];
-  const end = lp[lp.length - 1][1] / sp[sp.length - 1][1];
-  if (days < 20 || start <= 0 || end <= 0) return null;
-  const apy30d = Math.pow(end / start, 365 / days) - 1;
+  const dayKey = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+  const meanByDay = (prices: [number, number][]): Map<string, number> => {
+    const acc = new Map<string, { sum: number; n: number }>();
+    for (const [ts, p] of prices) {
+      if (!Number.isFinite(p) || p <= 0) continue;
+      const k = dayKey(ts);
+      const cur = acc.get(k) ?? { sum: 0, n: 0 };
+      cur.sum += p;
+      cur.n += 1;
+      acc.set(k, cur);
+    }
+    return new Map([...acc].map(([k, v]) => [k, v.sum / v.n]));
+  };
+  const lstDaily = meanByDay(lst.prices ?? []);
+  const solDaily = meanByDay(sol.prices ?? []);
+  const days = [...lstDaily.keys()].filter((k) => solDaily.has(k)).sort();
+  if (days.length < 20) return null;
+  const first = days[0];
+  const last = days[days.length - 1];
+  const elapsedDays = (Date.parse(last) - Date.parse(first)) / 86_400_000;
+  const start = (lstDaily.get(first) ?? 0) / (solDaily.get(first) ?? 1);
+  const end = (lstDaily.get(last) ?? 0) / (solDaily.get(last) ?? 1);
+  if (elapsedDays < 20 || start <= 0 || end <= 0) return null;
+  const apy30d = Math.pow(end / start, 365 / elapsedDays) - 1;
   return {
     apy30d,
-    method: `coingecko market_chart: ${Math.round(days)}d LST/SOL price ratio, annualized (market-based)`,
+    method: `coingecko market_chart: ${days.length} daily means of LST/SOL price ratio, annualized (market-based)`,
   };
 }

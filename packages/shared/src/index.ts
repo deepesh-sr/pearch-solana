@@ -45,3 +45,39 @@ export interface RatesResponse {
   attribution: string;
   notes: string[];
 }
+
+export type CardKind = "rate_gap" | "rotation" | "position_change";
+
+export interface CardAction {
+  type: "move_lending" | "rotate_lst" | "buy_peg_discount" | "info";
+  description: string;
+  fromProtocol?: string;
+  toProtocol?: string;
+  asset?: string;
+  mintIn?: string;
+  mintOut?: string;
+}
+
+export interface OpportunityCard {
+  id: string;
+  /** null = market-wide card (no wallet connected yet). */
+  wallet: string | null;
+  kind: CardKind;
+  ruleKey: string;
+  title: string;
+  summary: string;
+  current: RateSnapshot | null;
+  alternative: RateSnapshot | null;
+  netGainAfterFeesBps: number | null;
+  risks: RiskTag[];
+  sources: string[];
+  action: CardAction;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface FeedResponse {
+  count: number;
+  cards: OpportunityCard[];
+  attribution: string;
+}

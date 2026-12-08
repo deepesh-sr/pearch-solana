@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { RateSnapshot } from "@pearch/shared";
+import type { OpportunityCard, RateSnapshot } from "@pearch/shared";
 
 // SQLite = zero-ops storage for the hackathon (Arc.md §3). File lives in data/ (gitignored).
 const dbPath = process.env.DB_PATH ?? join(process.cwd(), "data", "pearch.db");
@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS rate_history (
   kind TEXT NOT NULL,
   apy REAL,
   apy30d REAL,
+  apy30d_method TEXT,
   exchange_rate REAL,
   market_rate REAL,
   tvl_usd REAL,
@@ -28,7 +29,7 @@ CREATE TABLE IF NOT EXISTS rate_history (
 );
 CREATE INDEX IF NOT EXISTS idx_rate_history_lookup ON rate_history(protocol, asset, fetched_at);
 
--- Used by the trigger engine (next phase): one row per fired alert, dedupe_key UNIQUE.
+-- Used by the push sender (Phase 4): one row per fired alert, dedupe_key UNIQUE.
 CREATE TABLE IF NOT EXISTS alert_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   wallet TEXT NOT NULL,
@@ -38,23 +39,45 @@ CREATE TABLE IF NOT EXISTS alert_log (
   dedupe_key TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- Opportunity cards (Phase 3). dedupe_key includes a cooldown window bucket,
+-- so the same rule re-fires at most once per cooldown window.
+CREATE TABLE IF NOT EXISTS cards (
+  id TEXT PRIMARY KEY,
+  wallet TEXT,
+  kind TEXT NOT NULL,
+  rule_key TEXT NOT NULL,
+  dedupe_key TEXT NOT NULL UNIQUE,
+  payload TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cards_expires ON cards(expires_at);
 `);
 
-const insertStmt = db.prepare(`
+// Migration for DBs created before apy30d_method existed (safe to re-run).
+try {
+  db.exec(`ALTER TABLE rate_history ADD COLUMN apy30d_method TEXT`);
+} catch {
+  /* column already exists */
+}
+
+const insertRateStmt = db.prepare(`
   INSERT INTO rate_history
-    (protocol, asset, kind, apy, apy30d, exchange_rate, market_rate, tvl_usd, risks, source, fetched_at)
+    (protocol, asset, kind, apy, apy30d, apy30d_method, exchange_rate, market_rate, tvl_usd, risks, source, fetched_at)
   VALUES
-    (@protocol, @asset, @kind, @apy, @apy30d, @exchangeRate, @marketRate, @tvlUsd, @risks, @source, @fetchedAt)
+    (@protocol, @asset, @kind, @apy, @apy30d, @apy30dMethod, @exchangeRate, @marketRate, @tvlUsd, @risks, @source, @fetchedAt)
 `);
 
 export const insertRates = db.transaction((rates: RateSnapshot[]) => {
   for (const r of rates) {
-    insertStmt.run({
+    insertRateStmt.run({
       protocol: r.protocol,
       asset: r.asset,
       kind: r.kind,
       apy: r.apy,
       apy30d: r.apy30d,
+      apy30dMethod: r.apy30dMethod ?? null,
       exchangeRate: r.exchangeRate,
       marketRate: r.marketRate ?? null,
       tvlUsd: r.tvlUsd,
@@ -87,4 +110,67 @@ export function getHistory(q: HistoryQuery): Record<string, unknown>[] {
     ORDER BY fetched_at DESC, id DESC LIMIT ?`;
   params.push(limit);
   return db.prepare(sql).all(...params) as Record<string, unknown>[];
+}
+
+/**
+ * Mean of the last N stored apy30d samples — smooths the market-ratio estimate.
+ * Only samples from the current estimator are used: mixing methods (e.g. the old
+ * single-spot ratio) produced meaningless spreads.
+ */
+export function smoothedApy30d(protocol: string, asset: string, samples: number): number | null {
+  const row = db
+    .prepare(
+      `SELECT AVG(apy30d) AS avg FROM (
+         SELECT apy30d FROM rate_history
+         WHERE protocol = ? AND asset = ? AND apy30d IS NOT NULL
+           AND apy30d_method LIKE '%daily means%'
+         ORDER BY fetched_at DESC, id DESC LIMIT ?
+       )`,
+    )
+    .get(protocol, asset, samples) as { avg: number | null } | undefined;
+  return row?.avg ?? null;
+}
+
+const insertCardStmt = db.prepare(`
+  INSERT OR IGNORE INTO cards (id, wallet, kind, rule_key, dedupe_key, payload, created_at, expires_at)
+  VALUES (@id, @wallet, @kind, @ruleKey, @dedupeKey, @payload, @createdAt, @expiresAt)
+`);
+
+/** Returns true only when this card is NEW (dedupe_key not seen in this cooldown window). */
+export function insertCard(card: OpportunityCard, dedupeKey: string): boolean {
+  const res = insertCardStmt.run({
+    id: card.id,
+    wallet: card.wallet,
+    kind: card.kind,
+    ruleKey: card.ruleKey,
+    dedupeKey,
+    payload: JSON.stringify(card),
+    createdAt: card.createdAt,
+    expiresAt: card.expiresAt,
+  });
+  return res.changes === 1;
+}
+
+export function getActiveCards(wallet?: string, limit = 50): OpportunityCard[] {
+  const now = new Date().toISOString();
+  const rows = (
+    wallet
+      ? db
+          .prepare(
+            `SELECT payload FROM cards WHERE expires_at > ? AND (wallet IS NULL OR wallet = ?)
+             ORDER BY created_at DESC LIMIT ?`,
+          )
+          .all(now, wallet, limit)
+      : db
+          .prepare(`SELECT payload FROM cards WHERE expires_at > ? ORDER BY created_at DESC LIMIT ?`)
+          .all(now, limit)
+  ) as { payload: string }[];
+  return rows.map((r) => JSON.parse(r.payload) as OpportunityCard);
+}
+
+export function getCardById(id: string): OpportunityCard | null {
+  const row = db.prepare(`SELECT payload FROM cards WHERE id = ?`).get(id) as
+    | { payload: string }
+    | undefined;
+  return row ? (JSON.parse(row.payload) as OpportunityCard) : null;
 }

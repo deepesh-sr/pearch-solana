@@ -33,6 +33,13 @@ Marinade / Jito / Sanctum (LST rates) · Jupiter (swap quotes + txs) · Solana R
 
 ## Status
 
-Phase 0–1: backend scaffold + `/health` ✅ · mobile scaffold next.
+Phase 3 trigger engine live ✅ (not yet pushed — user verification pending):
+- `GET /feed` — opportunity cards (rate gap · LST rotation · position change)
+- `GET /cards/:id` — full card: current vs alternative, net bps, risks, sources, action
+- `GET /triggers/preview` — dry run + thresholds · `POST /triggers/evaluate` — manual run
+- `GET /rates` (9 snapshots) · `GET /prices` · `GET /history` (SQLite) · `GET /health`
+- Dedupe: 6h cooldown window per rule, verified (re-run → 0 new cards)
+
+Next: Expo mobile app → FCM push → simulate-before-sign flow.
 
 Official docs: [Solana Mobile](https://docs.solanamobile.com) · [CoinGecko API](https://docs.coingecko.com)
