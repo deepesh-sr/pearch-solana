@@ -7,6 +7,7 @@ export interface LongTailCoin {
   id: string
   symbol: string
   name: string
+  image: string | null
   priceUsd: number | null
   change24hPct: number | null
   change7dPct: number | null

@@ -17,6 +17,7 @@ interface RawMarketCoin {
   id: string;
   symbol: string;
   name: string;
+  image: string | null;
   current_price: number | null;
   price_change_percentage_24h_in_currency: number | null;
   price_change_percentage_7d_in_currency: number | null;
@@ -28,6 +29,7 @@ export interface LongTailCoin {
   id: string;
   symbol: string;
   name: string;
+  image: string | null;
   priceUsd: number | null;
   change24hPct: number | null;
   change7dPct: number | null;
@@ -47,6 +49,7 @@ export async function fetchLongTail(lane: LongTailLane, perPage = 6): Promise<Lo
       id: row.id,
       symbol: row.symbol.toUpperCase(),
       name: row.name,
+      image: row.image,
       priceUsd: row.current_price,
       change24hPct: row.price_change_percentage_24h_in_currency,
       change7dPct: row.price_change_percentage_7d_in_currency,

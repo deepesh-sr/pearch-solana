@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
+import { Image } from 'expo-image'
 import { useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,6 +17,24 @@ const LANES: { key: LongTailLane; label: string }[] = [
   { key: 'credit', label: 'Credit' },
 ]
 
+const LANE_META: Record<LongTailLane, { title: string; blurb: string; slug: string }> = {
+  rwa: {
+    title: 'Real-world assets',
+    blurb: 'Tokenized assets. Prices only; yield depends on the issuer.',
+    slug: 'real-world-assets-rwa',
+  },
+  tbill: {
+    title: 'Tokenized T-bills',
+    blurb: 'Short-term government debt and money market funds.',
+    slug: 'tokenized-treasuries',
+  },
+  credit: {
+    title: 'Tokenized credit',
+    blurb: 'Private credit. Higher issuer and liquidity risk.',
+    slug: 'tokenized-credit',
+  },
+}
+
 function money(value: number | null): string {
   return value === null ? '-' : formatUsd(value, { compact: true })
 }
@@ -30,6 +49,8 @@ export default function MarketScreen() {
   const [openInsight, setOpenInsight] = useState<number | null>(null)
   const [lane, setLane] = useState<LongTailLane>('rwa')
   const { coins: longTail } = useLongTail(lane)
+  const laneMeta = LANE_META[lane]
+  const totalMcap = longTail.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0)
   const up = market.change24hPct >= 0
   const volatility = market.risk30d?.volatility30d ?? null
   const drawdown = market.risk30d?.maxDrawdown30d ?? null
@@ -163,71 +184,124 @@ export default function MarketScreen() {
             ))}
           </ScrollView>
 
+          <View style={styles.laneSummary}>
+            <View style={styles.laneIcon}>
+              <Ionicons color="#2E4BD8" name="layers-outline" size={16} />
+            </View>
+            <View style={styles.laneText}>
+              <Text style={styles.laneTitle}>{laneMeta.title}</Text>
+              <Text style={styles.laneBlurb}>{laneMeta.blurb}</Text>
+            </View>
+            <View style={styles.laneStat}>
+              <Text style={styles.laneStatValue}>{money(totalMcap)}</Text>
+              <Text style={styles.laneStatLabel}>TOP 6 MCAP</Text>
+            </View>
+          </View>
+
           {longTail.length ? (
             <View style={styles.panel}>
-              {longTail.map((coin, index) => (
-                <Pressable
-                  key={coin.id}
-                  accessibilityRole="link"
-                  onPress={() => void Linking.openURL(`https://www.coingecko.com/en/coins/${coin.id}`)}
-                  style={({ pressed }) => [
-                    styles.longTailRow,
-                    index > 0 ? styles.priceRowBorder : null,
-                    pressed ? styles.pressed : null,
-                  ]}
-                >
-                  <View style={styles.tokenIcon}>
-                    <Text style={styles.tokenIconText}>{coin.symbol.slice(0, 2)}</Text>
-                  </View>
-                  <View style={styles.tokenName}>
-                    <Text numberOfLines={1} style={styles.tokenSymbol}>
-                      {coin.name}
-                    </Text>
-                    <Text numberOfLines={1} style={styles.tokenSub}>
-                      {coin.symbol} · MCap {money(coin.marketCapUsd)} · Vol {money(coin.volumeUsd)}
-                    </Text>
-                  </View>
-                  <View style={styles.longTailRight}>
-                    <Text style={styles.tokenPrice}>
-                      {coin.priceUsd === null
-                        ? '-'
-                        : formatUsd(coin.priceUsd, { decimals: coin.priceUsd < 1 ? 4 : 2 })}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.changeSmall,
-                        {
-                          color:
-                            coin.change24hPct === null
-                              ? colors.textFaint
-                              : coin.change24hPct >= 0
-                                ? colors.positive
-                                : colors.negative,
-                        },
-                      ]}
-                    >
-                      {change(coin.change24hPct)} 24h
-                    </Text>
-                    <Text
-                      style={[
-                        styles.changeSmall,
-                        {
-                          color:
-                            coin.change7dPct === null
-                              ? colors.textFaint
-                              : coin.change7dPct >= 0
-                                ? colors.positive
-                                : colors.negative,
-                        },
-                      ]}
-                    >
-                      {change(coin.change7dPct)} 7d
-                    </Text>
-                  </View>
-                </Pressable>
-              ))}
+              {longTail.map((coin, index) => {
+                const up24 = (coin.change24hPct ?? 0) >= 0
+                const up7 = (coin.change7dPct ?? 0) >= 0
+                return (
+                  <Pressable
+                    key={coin.id}
+                    accessibilityRole="link"
+                    onPress={() =>
+                      void Linking.openURL(`https://www.coingecko.com/en/coins/${coin.id}`)
+                    }
+                    style={({ pressed }) => [
+                      styles.longTailRow,
+                      index > 0 ? styles.priceRowBorder : null,
+                      pressed ? styles.pressed : null,
+                    ]}
+                  >
+                    <View style={styles.coinLogo}>
+                      <Text style={styles.coinLogoText}>{coin.symbol.slice(0, 2)}</Text>
+                      {coin.image ? (
+                        <Image
+                          contentFit="cover"
+                          source={{ uri: coin.image }}
+                          style={styles.coinLogoImage}
+                          transition={120}
+                        />
+                      ) : null}
+                    </View>
+                    <View style={styles.tokenName}>
+                      <Text numberOfLines={1} style={styles.tokenSymbol}>
+                        {coin.name}
+                      </Text>
+                      <Text numberOfLines={1} style={styles.tokenSub}>
+                        {coin.symbol} · MCap {money(coin.marketCapUsd)} · Vol{' '}
+                        {money(coin.volumeUsd)}
+                      </Text>
+                    </View>
+                    <View style={styles.longTailRight}>
+                      <Text style={styles.tokenPrice}>
+                        {coin.priceUsd === null
+                          ? '-'
+                          : formatUsd(coin.priceUsd, { decimals: coin.priceUsd < 1 ? 4 : 2 })}
+                      </Text>
+                      <View
+                        style={[
+                          styles.miniPill,
+                          {
+                            backgroundColor:
+                              coin.change24hPct === null
+                                ? 'rgba(12,30,60,0.06)'
+                                : up24
+                                  ? 'rgba(11,107,58,0.10)'
+                                  : 'rgba(180,35,24,0.10)',
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.miniPillText,
+                            {
+                              color:
+                                coin.change24hPct === null
+                                  ? colors.textFaint
+                                  : up24
+                                    ? colors.positive
+                                    : colors.negative,
+                            },
+                          ]}
+                        >
+                          {change(coin.change24hPct)} 24h
+                        </Text>
+                      </View>
+                      <Text
+                        style={[
+                          styles.change7d,
+                          {
+                            color:
+                              coin.change7dPct === null
+                                ? colors.textFaint
+                                : up7
+                                  ? colors.positive
+                                  : colors.negative,
+                          },
+                        ]}
+                      >
+                        {change(coin.change7dPct)} 7d
+                      </Text>
+                    </View>
+                  </Pressable>
+                )
+              })}
             </View>
           ) : null}
+
+          <Pressable
+            onPress={() =>
+              void Linking.openURL(`https://www.coingecko.com/en/categories/${laneMeta.slug}`)
+            }
+            style={({ pressed }) => [styles.longTailMoreRow, pressed ? styles.pressed : null]}
+          >
+            <Text style={styles.longTailMore}>View all on CoinGecko</Text>
+            <Ionicons color="#2E4BD8" name="open-outline" size={12} />
+          </Pressable>
 
           <Text style={styles.longTailNote}>
             Prices only. No APY shown unless the issuer publishes a verified on-chain yield.
@@ -392,6 +466,41 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   laneRow: { flexDirection: 'row', gap: 7 },
+  laneSummary: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 10,
+    padding: 13,
+  },
+  laneIcon: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(68,96,238,0.10)',
+    borderRadius: 10,
+    height: 32,
+    justifyContent: 'center',
+    width: 32,
+  },
+  laneText: { flex: 1, gap: 2 },
+  laneTitle: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 12 },
+  laneBlurb: { color: colors.textDim, fontFamily: fonts.body, fontSize: 9, lineHeight: 13 },
+  laneStat: { alignItems: 'flex-end' },
+  laneStatValue: {
+    color: colors.text,
+    fontFamily: fonts.displaySemi,
+    fontSize: 14,
+    fontVariant: ['tabular-nums'],
+  },
+  laneStatLabel: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 7,
+    letterSpacing: 0.8,
+    marginTop: 1,
+  },
   longTailRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -399,14 +508,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  longTailRight: { alignItems: 'flex-end', gap: 1 },
+  coinLogo: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: 15,
+    height: 30,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    width: 30,
+  },
+  coinLogoText: { color: colors.textDim, fontFamily: fonts.bodySemi, fontSize: 9 },
+  coinLogoImage: { height: 30, position: 'absolute', width: 30 },
+  longTailRight: { alignItems: 'flex-end', gap: 2 },
   tokenPrice: {
     color: colors.text,
     fontFamily: fonts.displayMedium,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
-  changeSmall: { fontFamily: fonts.bodyMedium, fontSize: 9 },
+  miniPill: { borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
+  miniPillText: { fontFamily: fonts.bodySemi, fontSize: 8 },
+  change7d: { fontFamily: fonts.body, fontSize: 8 },
+  longTailMoreRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+    justifyContent: 'center',
+    paddingVertical: 2,
+  },
+  longTailMore: { color: '#2E4BD8', fontFamily: fonts.bodySemi, fontSize: 10 },
   longTailNote: {
     color: colors.textFaint,
     fontFamily: fonts.body,
