@@ -25,7 +25,7 @@ import { useOpportunities } from '@/data/use-opportunities'
 import { DEMO_OPPORTUNITIES } from '@/data/demo'
 import type { Opportunity } from '@/data/types'
 import { colors, fonts, sections, type SectionKey } from '@/theme/tokens'
-import { formatAddress, formatUsd } from '@/utils/format'
+import { formatAddress, formatUsd, timeAgo } from '@/utils/format'
 
 const NOTIONALS = [
   { value: 100, label: '$100' },
@@ -151,7 +151,7 @@ export default function RadarScreen() {
                 {market.change24hPct.toFixed(2)}% 24h
               </Text>
               <View style={styles.statusSpacer} />
-              <Text style={styles.marketSource}>CoinGecko</Text>
+              <Text style={styles.marketSource}>Updated {timeAgo(market.updatedAt)}</Text>
             </View>
           </View>
 
@@ -231,7 +231,15 @@ export default function RadarScreen() {
           ) : null}
 
           <Text style={styles.attribution}>
-            Market data by CoinGecko · protocol data from Kamino, MarginFi, Marinade, Jito, Sanctum
+            Market data provided by{' '}
+            <Text
+              accessibilityRole="link"
+              onPress={() => void Linking.openURL('https://www.coingecko.com')}
+              style={styles.attributionLinkText}
+            >
+              CoinGecko
+            </Text>{' '}
+            · protocol data from Kamino, MarginFi, Marinade, Jito, Sanctum
           </Text>
         </ScrollView>
       </SafeAreaView>
@@ -482,5 +490,9 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     marginTop: 8,
     textAlign: 'center',
+  },
+  attributionLinkText: {
+    color: '#2E4BD8',
+    textDecorationLine: 'underline',
   },
 })

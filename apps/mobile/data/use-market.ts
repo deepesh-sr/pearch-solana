@@ -42,7 +42,10 @@ interface InsightsResponse {
 
 interface PricesResponse {
   prices: Record<string, { usd?: number }>
+  fetchedAt: string
 }
+
+export type MarketStatus = 'live' | 'partial' | 'demo'
 
 export function useMarket() {
   const marketQuery = useQuery({
@@ -63,6 +66,19 @@ export function useMarket() {
   })
 
   const market = marketQuery.data?.market ?? DEMO_MARKET
+  const status: MarketStatus = !marketQuery.data
+    ? 'demo'
+    : pricesQuery.isError || insightsQuery.isError || !pricesQuery.data || !insightsQuery.data
+      ? 'partial'
+      : 'live'
+  const timestamps = [
+    marketQuery.data?.market.updatedAt,
+    pricesQuery.data?.fetchedAt,
+    insightsQuery.dataUpdatedAt
+      ? new Date(insightsQuery.dataUpdatedAt).toISOString()
+      : null,
+  ].filter((value): value is string => Boolean(value))
+  const lastUpdated = timestamps.sort().at(-1) ?? market.updatedAt
   const insights = insightsQuery.data?.insights?.length
     ? insightsQuery.data.insights
     : DEMO_INSIGHTS
@@ -89,7 +105,9 @@ export function useMarket() {
     insights,
     lsts,
     solUsd,
-    isDemo: marketQuery.isError || !marketQuery.data,
+    status,
+    lastUpdated,
+    isDemo: status === 'demo',
     isFetching:
       marketQuery.isFetching || insightsQuery.isFetching || pricesQuery.isFetching,
     refetch: () => {

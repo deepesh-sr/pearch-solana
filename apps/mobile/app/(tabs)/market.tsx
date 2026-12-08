@@ -20,7 +20,7 @@ const LANES: { key: LongTailLane; label: string }[] = [
 const LANE_META: Record<LongTailLane, { title: string; blurb: string; slug: string }> = {
   rwa: {
     title: 'Real-world assets',
-    blurb: 'Tokenized assets. Prices only; yield depends on the issuer.',
+    blurb: 'CoinGecko RWA category: funds, gold and infrastructure. Yield depends on the issuer.',
     slug: 'real-world-assets-rwa',
   },
   tbill: {
@@ -44,11 +44,18 @@ function change(value: number | null): string {
   return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
 }
 
+function volume(value: number | null): string {
+  if (value === null) return 'Vol -'
+  if (value === 0) return 'Off-venue'
+  return `Vol ${money(value)}`
+}
+
 export default function MarketScreen() {
-  const { market, insights, lsts, solUsd, isDemo, isFetching, refetch } = useMarket()
+  const { market, insights, lsts, solUsd, status, lastUpdated, isFetching, refetch } =
+    useMarket()
   const [openInsight, setOpenInsight] = useState<number | null>(null)
   const [lane, setLane] = useState<LongTailLane>('rwa')
-  const { coins: longTail } = useLongTail(lane)
+  const { coins: longTail, updatedAt: longTailUpdatedAt } = useLongTail(lane)
   const laneMeta = LANE_META[lane]
   const totalMcap = longTail.reduce((sum, coin) => sum + (coin.marketCapUsd ?? 0), 0)
   const up = market.change24hPct >= 0
@@ -72,12 +79,23 @@ export default function MarketScreen() {
         >
           <View style={styles.header}>
             <View>
-              <Text style={styles.eyebrow}>COINGECKO DATA</Text>
+              <Text style={styles.eyebrow}>SOLANA MARKET</Text>
               <Text style={styles.title}>Market</Text>
             </View>
             <View style={styles.sourceChip}>
-              <View style={[styles.sourceDot, isDemo ? styles.sourceDotDemo : null]} />
-              <Text style={styles.sourceText}>{isDemo ? 'Demo' : 'Live'}</Text>
+              <View
+                style={[
+                  styles.sourceDot,
+                  status === 'partial'
+                    ? styles.sourceDotPartial
+                    : status === 'demo'
+                      ? styles.sourceDotDemo
+                      : null,
+                ]}
+              />
+              <Text style={styles.sourceText}>
+                {status === 'live' ? 'Live' : status === 'partial' ? 'Partial' : 'Demo'}
+              </Text>
             </View>
           </View>
 
@@ -105,7 +123,7 @@ export default function MarketScreen() {
                 </View>
                 <Text style={styles.cardKicker}>SOL / USD</Text>
               </View>
-              <Text style={styles.cardSource}>CoinGecko</Text>
+              <Text style={styles.cardSource}>Updated {timeAgo(lastUpdated)}</Text>
             </View>
 
             <View style={styles.priceRow}>
@@ -191,8 +209,10 @@ export default function MarketScreen() {
           )}
 
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Long tail</Text>
-            <Text style={styles.sectionCount}>CoinGecko</Text>
+            <Text style={styles.sectionTitle}>Long tail / RWA</Text>
+            <Text style={styles.sectionCount}>
+              {longTailUpdatedAt ? `Updated ${timeAgo(longTailUpdatedAt)}` : 'Prices'}
+            </Text>
           </View>
 
           <ScrollView
@@ -258,8 +278,7 @@ export default function MarketScreen() {
                         {coin.name}
                       </Text>
                       <Text numberOfLines={1} style={styles.tokenSub}>
-                        {coin.symbol} · MCap {money(coin.marketCapUsd)} · Vol{' '}
-                        {money(coin.volumeUsd)}
+                        {coin.symbol} · MCap {money(coin.marketCapUsd)} · {volume(coin.volumeUsd)}
                       </Text>
                     </View>
                     <View style={styles.longTailRight}>
@@ -336,7 +355,7 @@ export default function MarketScreen() {
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Market pulse</Text>
-            <Text style={styles.sectionCount}>CoinGecko</Text>
+            <Text style={styles.sectionCount}>Latest</Text>
           </View>
 
           {insights.slice(0, 4).map((insight, index) => {
@@ -361,9 +380,16 @@ export default function MarketScreen() {
             )
           })}
 
-          <Text style={styles.attribution}>
-            Market data and insights by CoinGecko. Prices refresh about every minute.
-          </Text>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => void Linking.openURL('https://www.coingecko.com')}
+            style={({ pressed }) => [styles.attributionLink, pressed ? styles.pressed : null]}
+          >
+            <Text style={styles.attribution}>
+              Data provided by CoinGecko · prices refresh about every minute
+            </Text>
+            <Ionicons color={colors.textFaint} name="open-outline" size={11} />
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -404,7 +430,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   sourceDot: { backgroundColor: colors.positive, borderRadius: 999, height: 6, width: 6 },
-  sourceDotDemo: { backgroundColor: colors.riskMed },
+  sourceDotPartial: { backgroundColor: colors.riskMed },
+  sourceDotDemo: { backgroundColor: colors.textFaint },
   sourceText: { color: colors.textDim, fontFamily: fonts.bodyMedium, fontSize: 10 },
   lstTicker: {
     alignItems: 'center',
@@ -672,8 +699,15 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   insightMore: { color: '#2E4BD8', fontFamily: fonts.bodySemi, fontSize: 10 },
+  attributionLink: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+    justifyContent: 'center',
+  },
   attribution: {
     color: colors.textFaint,
+    flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 9,
     lineHeight: 14,

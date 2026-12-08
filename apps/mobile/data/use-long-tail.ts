@@ -43,6 +43,7 @@ export function useLongTail(lane: LongTailLane) {
   })
   return {
     coins: query.data?.coins ?? [],
+    updatedAt: query.data?.updatedAt ?? null,
     isFetching: query.isFetching,
     isError: query.isError,
   }
