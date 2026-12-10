@@ -148,10 +148,32 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
 
   if (!card) return null
 
+  /** The wallet can close before it returns a signature. Ask the chain directly. */
+  const findOnChainReceipt = async (sinceMs: number): Promise<string | null> => {
+    if (!action?.mintOut) return null
+    try {
+      const res = await fetch(`${apiBase()}/tx/receipt`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          userPublicKey: previewAddress,
+          outputMint: action.mintOut,
+          sinceMs,
+        }),
+      })
+      if (!res.ok) return null
+      const data = (await res.json()) as { found?: boolean; signature?: string }
+      return data.found && data.signature ? data.signature : null
+    } catch {
+      return null
+    }
+  }
+
   const approve = async () => {
     if (!build || !sim?.ok || !account) return
     setSigning(true)
     setError(null)
+    const startedAt = Date.now() - 15_000
     try {
       // Rebuild right before opening the wallet. A blockhash is only valid for
       // about a minute; a sheet left open would otherwise expire in Solflare.
@@ -191,7 +213,12 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
       const sig = await signAndSendTransaction(transaction, 0n)
       setSignature(getBase58Decoder().decode(sig as Uint8Array))
     } catch (e) {
-      setError(friendlyError(String(e).replace(/^Error:\s*/, '')))
+      const landed = await findOnChainReceipt(startedAt)
+      if (landed) {
+        setSignature(landed)
+      } else {
+        setError(friendlyError(String(e).replace(/^Error:\s*/, '')))
+      }
     } finally {
       setSigning(false)
     }

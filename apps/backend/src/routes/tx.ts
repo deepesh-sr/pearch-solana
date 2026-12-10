@@ -291,6 +291,66 @@ export async function txRoutes(app: FastifyInstance): Promise<void> {
     }
   });
 
+  app.post("/tx/receipt", async (req, reply) => {
+    const body = req.body as {
+      userPublicKey?: string;
+      outputMint?: string;
+      sinceMs?: number;
+    };
+    const userPublicKey = body.userPublicKey;
+    const outputMint = body.outputMint ?? "";
+    if (!userPublicKey || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(userPublicKey)) {
+      return reply.code(400).send({ error: "valid userPublicKey required" });
+    }
+    if (!MINT_META[outputMint]) {
+      return reply.code(400).send({ error: "unsupported outputMint" });
+    }
+    const sinceMs = Number.isFinite(Number(body.sinceMs))
+      ? Number(body.sinceMs)
+      : Date.now() - 180_000;
+    try {
+      const owner = new PublicKey(userPublicKey);
+      // If the wallet closes before returning the signature, the swap may still
+      // have landed. Look at recent transactions so the app can tell the truth.
+      const recent = await connection.getSignaturesForAddress(owner, { limit: 12 }, "confirmed");
+      for (const info of recent) {
+        if (info.err) continue;
+        const blockMs = (info.blockTime ?? 0) * 1000;
+        if (blockMs && blockMs < sinceMs - 30_000) continue;
+        const tx = await connection.getParsedTransaction(info.signature, {
+          maxSupportedTransactionVersion: 0,
+          commitment: "confirmed",
+        });
+        const meta = tx?.meta;
+        if (!meta) continue;
+        const sum = (list: typeof meta.preTokenBalances, mint: string): number => {
+          let total = 0;
+          for (const balance of list ?? []) {
+            if (balance.owner !== userPublicKey) continue;
+            if (balance.mint !== mint) continue;
+            total += Number(balance.uiTokenAmount.amount) / 10 ** balance.uiTokenAmount.decimals;
+          }
+          return total;
+        };
+        const outDelta =
+          sum(meta.postTokenBalances, outputMint) - sum(meta.preTokenBalances, outputMint);
+        if (Math.abs(outDelta) <= 0) continue;
+        return {
+          found: true,
+          signature: info.signature,
+          slot: info.slot,
+          blockTime: info.blockTime ?? null,
+          outputMint,
+          outputSymbol: MINT_META[outputMint].symbol,
+          outputDelta: outDelta,
+        };
+      }
+      return { found: false };
+    } catch (e) {
+      return reply.code(502).send({ error: String(e) });
+    }
+  });
+
   app.post("/tx/simulate", async (req, reply) => {
     const body = req.body as { transaction?: string; userPublicKey?: string };
     if (!body.transaction || body.transaction.length < 100) {
