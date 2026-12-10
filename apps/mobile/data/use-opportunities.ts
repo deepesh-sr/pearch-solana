@@ -118,6 +118,19 @@ function subtitleFor(card: FeedRaw['cards'][number]): string {
   return bps ? `${bps} bps vs 30-day average` : 'Rate changed'
 }
 
+function isRateSpike(card: FeedRaw['cards'][number]): boolean {
+  if (card.kind !== 'better_rate') return false
+  const live = card.alternative?.apy
+  const avg = card.alternative?.apy30d
+  return (
+    typeof live === 'number' &&
+    typeof avg === 'number' &&
+    avg > 0 &&
+    live > avg * 1.8 &&
+    live - avg > 0.015
+  )
+}
+
 function labelFor(rate: RateRaw | null, fallback: string): string {
   if (!rate) return fallback
   if (rate.kind === 'lst' && rate.marketRate && rate.exchangeRate) {
@@ -135,6 +148,7 @@ export function mapFeedCard(card: FeedRaw['cards'][number]): Opportunity {
     isRateDrop && current?.apy30d !== null && current?.apy30d !== undefined && current?.apy !== null
       ? Math.round((current.apy - current.apy30d) * 10_000)
       : null
+  const spike = isRateSpike(card)
   return {
     id: card.id,
     kind: card.kind,
@@ -147,8 +161,11 @@ export function mapFeedCard(card: FeedRaw['cards'][number]): Opportunity {
     apy: alternative?.apy ?? current?.apy ?? null,
     compareApy: isRateDrop ? current?.apy30d ?? null : current?.apy ?? null,
     annualizable: !isRateDrop,
-    riskTier: riskTierFor(card),
-    risks: (card.risks ?? []).map(riskLabel),
+    riskTier: spike ? 'high' : riskTierFor(card),
+    risks: [
+      ...(card.risks ?? []).map(riskLabel),
+      ...(spike ? ['Temporary rate spike'] : []),
+    ],
     riskMetrics: card.riskMetrics,
     summary: summaryFor(card),
     currentLabel: labelFor(current, 'Now'),

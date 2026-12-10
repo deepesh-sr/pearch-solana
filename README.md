@@ -57,6 +57,9 @@ The **Market** tab uses CoinGecko for SOL price, 30d volatility and max drawdown
 
 Every card sheet shows **exit route, exit cost, break-even days, and 30-day scenarios** (base year, rate drop 100 bps, exit after fees), so the user can see whether a long-tail yield survives the way out.
 
+Market: `screenshots/10-market.png`.
+Long tail / RWA: `screenshots/11-rwa.png`.
+Exit and scenarios: `screenshots/05-scenarios.png`.
 Swap preview: `screenshots/06-swap-preview.png` (sample wallet, simulation passed).
 Seeker SKR bonus: `screenshots/07-seeker-skr.png`.
 Local alert + deep link: `screenshots/08-alert.png` and `screenshots/09-alert-open.png`.
