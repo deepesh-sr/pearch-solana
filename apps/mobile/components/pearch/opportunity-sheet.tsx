@@ -34,6 +34,14 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
     card.asset !== 'USDT'
   const netYear =
     card.annualizable && card.netBps !== null ? Math.round((notional * card.netBps) / 10_000) : null
+  const showCompare =
+    card.alternativeLabel.length > 0 && card.alternativeLabel !== 'Alternative'
+  const isLendingMove = card.action?.type === 'move_lending'
+  const ctaLabel = isLendingMove
+    ? 'How to move'
+    : netYear !== null
+      ? 'Preview transaction'
+      : 'Review position'
   const isPeg = card.subtitle.toLowerCase().includes('peg')
   const isLst = card.kind === 'yield_switch' || isPeg
   const entryCostBps = isLst ? 25 : 0
@@ -146,21 +154,25 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
               </Text>
             </View>
 
-            <View style={styles.compareRow}>
-              <View style={styles.compareTile}>
-                <Text style={styles.compareLabel}>NOW</Text>
-                <Text numberOfLines={2} style={styles.compareValue}>
-                  {card.currentLabel}
-                </Text>
+            {showCompare ? (
+              <View style={styles.compareRow}>
+                <View style={styles.compareTile}>
+                  <Text style={styles.compareLabel}>NOW</Text>
+                  <Text numberOfLines={2} style={styles.compareValue}>
+                    {card.currentLabel}
+                  </Text>
+                </View>
+                <Ionicons color={colors.textFaint} name="arrow-forward" size={16} />
+                <View
+                  style={[styles.compareTile, styles.compareTileAlt, { borderColor: palette.border }]}
+                >
+                  <Text style={[styles.compareLabel, { color: palette.hue }]}>AFTER</Text>
+                  <Text numberOfLines={2} style={styles.compareValue}>
+                    {card.alternativeLabel}
+                  </Text>
+                </View>
               </View>
-              <Ionicons color={colors.textFaint} name="arrow-forward" size={16} />
-              <View style={[styles.compareTile, styles.compareTileAlt, { borderColor: palette.border }]}>
-                <Text style={[styles.compareLabel, { color: palette.hue }]}>AFTER</Text>
-                <Text numberOfLines={2} style={styles.compareValue}>
-                  {card.alternativeLabel}
-                </Text>
-              </View>
-            </View>
+            ) : null}
 
             <View style={styles.sectionBlock}>
               <Text style={styles.blockTitle}>Why this showed up</Text>
@@ -250,7 +262,7 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
             <View style={styles.footer}>
               <GradientButton
                 icon="shield-checkmark-outline"
-                label={netYear !== null ? 'Preview transaction' : 'Review position'}
+                label={ctaLabel}
                 onPress={() => onPreview(card)}
               />
               <Text style={styles.footerNote}>

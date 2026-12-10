@@ -26,6 +26,7 @@ import { DEMO_OPPORTUNITIES } from '@/data/demo'
 import type { Opportunity } from '@/data/types'
 import { colors, fonts, sections, type SectionKey } from '@/theme/tokens'
 import { formatAddress, formatUsd, timeAgo } from '@/utils/format'
+import { subscribePendingCard } from '@/utils/pending-card'
 
 const NOTIONALS = [
   { value: 100, label: '$100' },
@@ -44,6 +45,7 @@ export default function RadarScreen() {
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
   const [previewCard, setPreviewCard] = useState<Opportunity | null>(null)
+  const [pendingCardId, setPendingCardId] = useState<string | null>(null)
   const filtered = useMemo(
     () => (filter === 'all' ? cards : cards.filter((card) => card.section === filter)),
     [cards, filter],
@@ -88,6 +90,17 @@ export default function RadarScreen() {
     }
   }
 
+  useEffect(() => subscribePendingCard(setPendingCardId), [])
+
+  useEffect(() => {
+    if (!pendingCardId) return
+    const card = [...cards, ...DEMO_OPPORTUNITIES].find((item) => item.id === pendingCardId)
+    if (card) {
+      setSelected(card)
+      setPendingCardId(null)
+    }
+  }, [pendingCardId, cards])
+
   useEffect(() => {
     const id = Array.isArray(cardId) ? cardId[0] : cardId
     if (!id) return
@@ -128,9 +141,9 @@ export default function RadarScreen() {
                 onPress={() => router.push('/profile')}
                 style={({ pressed }) => [styles.walletChip, pressed ? styles.pressed : null]}
               >
-                <View style={styles.walletDot} />
+                <View style={[styles.walletDot, !account ? styles.walletDotOff : null]} />
                 <Text style={styles.walletText}>
-                  {account ? formatAddress(account.address) : 'Demo'}
+                  {account ? formatAddress(account.address) : 'Connect'}
                 </Text>
               </Pressable>
             </View>
@@ -254,8 +267,8 @@ export default function RadarScreen() {
             setPreviewCard(card)
           } else {
             Alert.alert(
-              'Protocol move preview next',
-              'This card moves funds between lending protocols. The Jupiter swap preview is available on yield switch and peg cards.',
+              'Lending moves are two steps',
+              'Withdraw from the current protocol, then deposit into the new one. Pearch does not build those two instructions yet. The swap preview is available on yield switch and peg cards.',
             )
           }
         }}
@@ -321,6 +334,7 @@ const styles = StyleSheet.create({
     height: 6,
     width: 6,
   },
+  walletDotOff: { backgroundColor: colors.riskMed },
   walletText: {
     color: colors.textDim,
     fontFamily: fonts.bodyMedium,

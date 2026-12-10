@@ -16,6 +16,7 @@ import {
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
 import { colors } from '@/theme/tokens'
+import { openPendingCard } from '@/utils/pending-card'
 
 export default function RootLayout() {
   const router = useRouter()
@@ -32,7 +33,8 @@ export default function RootLayout() {
     const openCard = (response: Notifications.NotificationResponse | null) => {
       const cardId = response?.notification.request.content.data?.cardId
       if (typeof cardId === 'string' && cardId.length > 0) {
-        router.push({ pathname: '/', params: { cardId } })
+        openPendingCard(cardId)
+        router.push('/')
       }
     }
     const sub = Notifications.addNotificationResponseReceivedListener(openCard)
