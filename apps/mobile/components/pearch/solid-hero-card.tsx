@@ -52,6 +52,17 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
           ? 'BPS'
           : 'DISC'
 
+  const description =
+    card.kind === 'better_rate'
+      ? `Move ${formatUsd(notional)} from ${card.fromProtocol ?? 'your pool'} to ${card.toProtocol ?? card.protocol} to earn about ${formatUsd(Math.abs(netYear))}/year more.`
+      : card.kind === 'yield_switch'
+        ? `Swap ${formatUsd(notional)} from ${card.fromAsset ?? 'one LST'} to ${card.toAsset ?? card.asset} to earn about ${formatUsd(Math.abs(netYear))}/year more.`
+        : isPeg
+          ? `Buy ${card.asset} at ${badgeValue} below redeem value. Redemption can take time.`
+          : card.kind === 'money_alert'
+            ? `${card.protocol} ${card.asset} is ${Math.abs(card.netBps ?? 0)} bps below its 30-day average.`
+            : card.summary
+
   const openPreview = (event: GestureResponderEvent) => {
     event.stopPropagation?.()
     onPreview()
@@ -84,28 +95,34 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
           {amountText}
         </Text>
         <Text style={[styles.perYear, { color: palette.solidMuted }]}>{isLoss ? '' : '/year'}</Text>
+        {badgeValue !== '-' ? (
+          <>
+            <Text style={[styles.separator, { color: palette.solidMuted }]}>|</Text>
+            <Text style={[styles.inlineBadge, { color: palette.solidMuted }]}>
+              <Text style={{ color: palette.solidText }}>{badgeValue}</Text> {badgeLabel}
+            </Text>
+          </>
+        ) : null}
       </View>
 
       <View style={styles.bottomRow}>
-        <Text numberOfLines={1} style={[styles.protocol, { color: palette.solidMuted }]}>
-          {card.protocol}
+        <Text numberOfLines={2} style={[styles.description, { color: palette.solidMuted }]}>
+          {description}
         </Text>
         <Pressable
           accessibilityLabel={
             hasPreview
-              ? `${badgeValue} ${badgeLabel}. Preview ${card.asset} swap`
-              : `${badgeValue} ${badgeLabel}`
+              ? `Preview the ${card.title} swap. Tap the card for details.`
+              : `Open details for ${card.title}.`
           }
-          disabled={!hasPreview}
           hitSlop={8}
-          onPress={openPreview}
+          onPress={hasPreview ? openPreview : onPress}
           style={[
             styles.badge,
             { backgroundColor: palette.solidSoft, borderColor: palette.solidBorder },
           ]}
         >
-          <Text style={[styles.badgeValue, { color: palette.solidText }]}>{badgeValue}</Text>
-          <Text style={[styles.badgeLabel, { color: palette.solidMuted }]}>{badgeLabel}</Text>
+          <Ionicons color={palette.solidText} name="arrow-forward" size={18} />
         </Pressable>
       </View>
     </SolidCard>
@@ -158,12 +175,15 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   perYear: { fontFamily: fonts.bodyMedium, fontSize: 10 },
+  separator: { fontFamily: fonts.body, fontSize: 12, marginHorizontal: 2 },
+  inlineBadge: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 11 },
   bottomRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 10,
     justifyContent: 'space-between',
   },
-  protocol: { flexShrink: 1, fontFamily: fonts.body, fontSize: 10 },
+  description: { flex: 1, fontFamily: fonts.body, fontSize: 10, lineHeight: 14 },
   badge: {
     alignItems: 'center',
     borderRadius: 999,
@@ -171,16 +191,5 @@ const styles = StyleSheet.create({
     height: 52,
     justifyContent: 'center',
     width: 52,
-  },
-  badgeValue: {
-    fontFamily: fonts.displaySemi,
-    fontSize: 11,
-    letterSpacing: -0.2,
-  },
-  badgeLabel: {
-    fontFamily: fonts.bodySemi,
-    fontSize: 7,
-    letterSpacing: 0.8,
-    marginTop: 1,
   },
 })

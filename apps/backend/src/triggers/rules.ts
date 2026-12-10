@@ -11,7 +11,8 @@ export const RULES = {
   minLendingGapBps: 50, // cross-protocol supply APY gap (network fees negligible for withdraw+deposit)
   minRateDropBps: 50, // current APY vs official 30d average
   minPegDiscountBps: 15, // LST market rate below on-chain redeem value
-  minRotationSpreadBps: 150, // smoothed LST yield spread (noisy estimate → wide threshold)
+  minRotationSpreadBps: 150, // 7-day realized LST spread after costs
+  minRotationStabilityBps: 100, // 30-day spread must also disagree by this much
   estSwapCostBps: 25, // one-way swap cost estimate; Phase 5 replaces with live quote costs
   cooldownMs: 6 * 3_600_000, // same rule re-fires at most once per 6h window
   cardTtlMs: 24 * 3_600_000,
@@ -159,16 +160,22 @@ function rotationCards(rates: RateSnapshot[]): OpportunityCard[] {
     .filter((r) => r.kind === "lst")
     .map((r) => ({
       snap: r,
-      yield: smoothedApy30d(r.protocol, r.asset, RULES.smoothingSamples) ?? r.apy30d,
+      yield7d: r.apy7d ?? null,
+      yield30d: smoothedApy30d(r.protocol, r.asset, RULES.smoothingSamples) ?? r.apy30d,
     }))
-    .filter((x): x is { snap: RateSnapshot; yield: number } => x.yield !== null);
+    .filter(
+      (x): x is { snap: RateSnapshot; yield7d: number; yield30d: number } =>
+        x.yield7d !== null && x.yield30d !== null,
+    );
   if (lsts.length < 2) return [];
-  const best = lsts.reduce((a, b) => (b.yield > a.yield ? b : a));
-  const worst = lsts.reduce((a, b) => (b.yield < a.yield ? b : a));
+  const best = lsts.reduce((a, b) => (b.yield7d > a.yield7d ? b : a));
+  const worst = lsts.reduce((a, b) => (b.yield7d < a.yield7d ? b : a));
   if (best.snap.asset === worst.snap.asset) return [];
-  const spreadBps = bps(best.yield - worst.yield);
-  if (spreadBps < RULES.minRotationSpreadBps) return [];
-  const netBps = spreadBps - RULES.estSwapCostBps;
+  const spread7dBps = bps(best.yield7d - worst.yield7d);
+  if (spread7dBps < RULES.minRotationSpreadBps) return [];
+  const spread30dBps = bps(best.yield30d - worst.yield30d);
+  if (spread30dBps < RULES.minRotationStabilityBps) return [];
+  const netBps = spread7dBps - RULES.estSwapCostBps;
   const concentration =
     best.snap.asset === "INF"
       ? " ⚠️ INF's pool is ~94% concentrated in a single LST (on-chain audit, Oct 2026) — extra protocol risk."
@@ -177,8 +184,8 @@ function rotationCards(rates: RateSnapshot[]): OpportunityCard[] {
     baseCard(
       CARD_KINDS.yieldSwitch,
       `lst-spread:${best.snap.asset}>${worst.snap.asset}`,
-      `LST yield spread: ${best.snap.asset} ~${pct(best.yield)} vs ${worst.snap.asset} ~${pct(worst.yield)} (est.)`,
-      `Smoothed 30-day market-based estimates (CoinGecko daily LST/SOL price ratios, ${RULES.smoothingSamples}-sample average). Spread ~${spreadBps} bps minus ~${RULES.estSwapCostBps} bps estimated swap cost → ~${netBps} bps net. Estimates are noisy — verify with a live quote + simulation before acting. Redemption values differ from market prices.${concentration}`,
+      `LST 7d spread: ${best.snap.asset} ~${pct(best.yield7d)} vs ${worst.snap.asset} ~${pct(worst.yield7d)}`,
+      `7-day realized (CoinGecko daily LST/SOL ratios): ${best.snap.asset} ~${pct(best.yield7d)} vs ${worst.snap.asset} ~${pct(worst.yield7d)}. 30-day realized: ~${pct(best.yield30d)} vs ~${pct(worst.yield30d)}. 7d spread ~${spread7dBps} bps, 30d spread ~${spread30dBps} bps. After ~${RULES.estSwapCostBps} bps estimated swap cost, ~${netBps} bps net. Both windows must clear the threshold; estimates are noisy — verify with a live quote + simulation before acting. Redemption values differ from market prices.${concentration}`,
       worst.snap,
       best.snap,
       netBps,

@@ -19,6 +19,8 @@ export interface RateSnapshot {
   apy: number | null;
   /** Realized/estimated 30-day annualized yield, fraction. Method in apy30dMethod. */
   apy30d: number | null;
+  /** Realized/estimated 7-day annualized yield for rotation stability. */
+  apy7d?: number | null;
   apy30dMethod?: string;
   /** LST: protocol exchange rate (SOL per token), when readable on-chain. */
   exchangeRate: number | null;

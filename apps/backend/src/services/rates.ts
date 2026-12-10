@@ -29,7 +29,7 @@ async function aggregateRates(): Promise<RatesResponse> {
     errors: [...kamino.errors, ...marginfi.errors, ...jupiterlend.errors, ...lst.errors],
     attribution: CG_ATTRIBUTION,
     notes: [
-      "LST apy30d = CoinGecko 30d market-price ratio vs SOL, annualized (includes depeg moves).",
+      "LST apy7d/apy30d = CoinGecko daily market-price ratio vs SOL, annualized. Rotation requires both windows; near-zero or >25% samples are rejected as bad data.",
       "marketRate = live Jupiter quote — the executable rotation rate.",
       "Kamino apy30d = mean of official daily history buckets; MarginFi history accumulates in SQLite.",
       "INF pool concentration: ~94% in one LST (sctmSOL) per Oct 2026 on-chain audit — risk context.",

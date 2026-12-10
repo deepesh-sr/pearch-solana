@@ -145,6 +145,7 @@ export async function fetchLstRates(): Promise<{ rates: RateSnapshot[]; errors: 
           kind: "lst",
           apy: null, // advertised APY not fetched — realized estimate lives in apy30d
           apy30d: apy?.apy30d ?? null,
+          apy7d: apy?.apy7d ?? null,
           apy30dMethod: apy?.method,
           exchangeRate,
           marketRate,

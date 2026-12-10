@@ -29,6 +29,7 @@ import { formatAddress, formatUsd, timeAgo } from '@/utils/format'
 import { subscribePendingCard } from '@/utils/pending-card'
 
 const NOTIONALS = [
+  { value: 1, label: '$1' },
   { value: 100, label: '$100' },
   { value: 1_000, label: '$1k' },
   { value: 10_000, label: '$10k' },
@@ -209,6 +210,15 @@ export default function RadarScreen() {
               section="staking"
             />
           </ScrollView>
+
+          {filter === 'staking' && !filtered.some((card) => card.kind === 'yield_switch') ? (
+            <View style={styles.lstEmpty}>
+              <Ionicons color={colors.textFaint} name="trending-up-outline" size={16} />
+              <Text style={styles.lstEmptyText}>
+                No LST rotation above 1.5% after costs right now. Live LST prices are in Market.
+              </Text>
+            </View>
+          ) : null}
 
           {ordered.length ? (
             <View style={styles.stack}>
@@ -469,6 +479,23 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   stack: { gap: 12 },
+  lstEmpty: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 12,
+  },
+  lstEmptyText: {
+    color: colors.textDim,
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 10,
+    lineHeight: 15,
+  },
   fullWidth: { width: '100%' },
   moreText: {
     color: colors.textFaint,

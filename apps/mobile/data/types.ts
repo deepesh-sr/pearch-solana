@@ -42,6 +42,10 @@ export interface Opportunity {
   section: SectionKey
   protocol: string
   asset: string
+  fromProtocol?: string
+  toProtocol?: string
+  fromAsset?: string
+  toAsset?: string
   title: string
   subtitle: string
   /** Net gain in basis points after fees; negative for a rate drop. */

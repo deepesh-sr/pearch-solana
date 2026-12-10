@@ -116,7 +116,7 @@ async function chart30dUsd(id: string): Promise<MarketChart> {
  */
 export async function lstApy30dVsSol(
   lstId: string,
-): Promise<{ apy30d: number; method: string } | null> {
+): Promise<{ apy7d: number | null; apy30d: number | null; method: string } | null> {
   const [lst, sol] = await Promise.all([chart30dUsd(lstId), chart30dUsd("solana")]);
   const lstDaily = dailyMeans(lst.prices ?? []);
   const solDaily = dailyMeans(sol.prices ?? []);
@@ -128,10 +128,32 @@ export async function lstApy30dVsSol(
   const start = (lstDaily.get(first) ?? 0) / (solDaily.get(first) ?? 1);
   const end = (lstDaily.get(last) ?? 0) / (solDaily.get(last) ?? 1);
   if (elapsedDays < 20 || start <= 0 || end <= 0) return null;
-  const apy30d = Math.pow(end / start, 365 / elapsedDays) - 1;
+
+  const apy30dRaw = Math.pow(end / start, 365 / elapsedDays) - 1;
+
+  let apy7dRaw: number | null = null;
+  if (days.length >= 7) {
+    const first7 = days[days.length - 7];
+    const elapsed7 = (Date.parse(last) - Date.parse(first7)) / 86_400_000;
+    const start7 = (lstDaily.get(first7) ?? 0) / (solDaily.get(first7) ?? 1);
+    if (elapsed7 >= 5 && start7 > 0 && end > 0) {
+      apy7dRaw = Math.pow(end / start7, 365 / elapsed7) - 1;
+    }
+  }
+
+  // LST yields are roughly 1-15%. A near-zero or extreme ratio move is bad data,
+  // not a real yield. Keep it out of the trigger engine.
+  const plausible = (value: number | null, min: number): number | null =>
+    value !== null && Number.isFinite(value) && value >= min && value <= 0.25 ? value : null;
+
+  const apy30d = plausible(apy30dRaw, 0.01);
+  const apy7d = plausible(apy7dRaw, 0.005);
+  if (apy30d === null && apy7d === null) return null;
+
   return {
+    apy7d,
     apy30d,
-    method: `coingecko market_chart: ${days.length} daily means of LST/SOL price ratio, annualized (market-based)`,
+    method: `coingecko market_chart: ${days.length} daily means of LST/SOL price ratio, annualized (market-based); 7d window ${Math.max(0, days.length - 7)}..${days.length}`,
   };
 }
 
