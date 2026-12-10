@@ -150,19 +150,48 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
 
   const approve = async () => {
     if (!build || !sim?.ok || !account) return
-    if (Date.now() - Date.parse(build.builtAt) > 30_000) {
-      setError('Quote expired. Close and open the card again to rebuild.')
-      return
-    }
     setSigning(true)
     setError(null)
     try {
-      const bytes = Base64.toUint8Array(build.transaction)
+      // Rebuild right before opening the wallet. A blockhash is only valid for
+      // about a minute; a sheet left open would otherwise expire in Solflare.
+      const freshBuildRes = await fetch(`${apiBase()}/tx/build`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          userPublicKey: previewAddress,
+          inputMint: activeSpendMint,
+          outputMint: action?.mintOut,
+          amountUsd: notional,
+          slippageBps: 50,
+          checkFunds: true,
+        }),
+      })
+      const freshBuild = (await freshBuildRes.json()) as BuildResponse & { error?: string }
+      if (!freshBuildRes.ok) {
+        throw new Error(freshBuild.error ?? `build ${freshBuildRes.status}`)
+      }
+      const freshSimRes = await fetch(`${apiBase()}/tx/simulate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          transaction: freshBuild.transaction,
+          userPublicKey: previewAddress,
+        }),
+      })
+      const freshSim = (await freshSimRes.json()) as SimResponse & { error?: string }
+      if (!freshSimRes.ok) {
+        throw new Error(freshSim.error ?? `simulate ${freshSimRes.status}`)
+      }
+      if (!freshSim.ok) throw new Error('Fresh simulation failed. Please try again.')
+      setBuild(freshBuild)
+      setSim(freshSim)
+      const bytes = Base64.toUint8Array(freshBuild.transaction)
       const transaction = getTransactionDecoder().decode(bytes)
       const sig = await signAndSendTransaction(transaction, 0n)
       setSignature(getBase58Decoder().decode(sig as Uint8Array))
     } catch (e) {
-      setError(String(e).replace(/^Error:\s*/, ''))
+      setError(friendlyError(String(e).replace(/^Error:\s*/, '')))
     } finally {
       setSigning(false)
     }
@@ -318,7 +347,7 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
 
                 <Text style={styles.footnote}>
                   {account
-                    ? `Simulated on ${formatUsd(build.amountUsd)} of value. Nothing signs automatically.`
+                    ? `Simulated on ${formatUsd(build.amountUsd)} of value. Nothing signs automatically. If your wallet warns about an unknown site, enable "I trust this site" for Pearch once.`
                     : 'Sample wallet preview. Connect your wallet to simulate and sign for your own account.'}
                 </Text>
               </>
