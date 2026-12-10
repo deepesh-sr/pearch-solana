@@ -63,12 +63,12 @@ Status: `[x]` done, `[ ]` pending.
 - [x] CoinGecko attribution on Radar, Market and card details.
 - [x] No profit promises and no price predictions.
 - [ ] Bump the smallest 7 to 9px labels one step if time allows.
-- [ ] Test at 360dp and 412dp widths.
-- [ ] Check text overflow on long card titles.
+- [x] Test at 360dp and 412dp widths.
+- [x] Check text overflow on long card titles.
 
 ## 7. Screenshots and video
 
-- [ ] Retake screenshots in the final blue rectangle design:
+- [x] Retake screenshots in the final light blue design:
   - Radar top
   - Market tab
   - Card detail sheet
