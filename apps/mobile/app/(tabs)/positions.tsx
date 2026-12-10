@@ -57,6 +57,13 @@ const POSITIONS: Position[] = [
 
 const IDLE = 1_200
 
+/** PnL can be a fraction of a cent. Never print a bare "-$0". */
+const formatPnl = (value: number): string => {
+  if (!Number.isFinite(value) || Math.abs(value) < 0.005) return '$0.00'
+  const sign = value < 0 ? '-' : '+'
+  return `${sign}${formatUsd(Math.abs(value), { decimals: Math.abs(value) < 100 ? 2 : 0 })}`
+}
+
 /** Token balances are often tiny; never round them to a bare 0. */
 const formatBalance = (value: number): string => {
   if (!Number.isFinite(value)) return '0'
@@ -88,7 +95,7 @@ export default function PositionsScreen() {
               <Text style={styles.eyebrow}>YOUR MONEY</Text>
               <Text style={styles.title}>Positions</Text>
             </View>
-            <View style={styles.demoChip}>
+            <View style={[styles.demoChip, liveMode ? styles.liveChip : null]}>
               <View style={[styles.demoDot, portfolio ? styles.liveDot : null]} />
               <Text style={[styles.demoText, portfolio ? styles.liveText : null]}>
                 {portfolio ? 'Live wallet' : liveMode ? 'Loading' : 'Demo'}
@@ -103,7 +110,7 @@ export default function PositionsScreen() {
                 <Ionicons color={sections.lending.solidText} name="wallet-outline" size={16} />
               </View>
               <View>
-                <Text style={styles.summaryAmount}>{formatUsd(portfolio.totalValueUsd)}</Text>
+                <Text style={styles.summaryAmount}>{formatUsd(portfolio.totalValueUsd, { decimals: 2 })}</Text>
                 <Text style={styles.summarySub}>
                   {portfolio.holdingsCount} tokens · {portfolio.address.slice(0, 4)}...{portfolio.address.slice(-4)}
                 </Text>
@@ -117,7 +124,7 @@ export default function PositionsScreen() {
                       { color: (portfolio.pnl?.realizedUsd ?? 0) >= 0 ? cardSurface.solidProfit : cardSurface.solidLoss },
                     ]}
                   >
-                    {portfolio.pnl ? formatUsd(portfolio.pnl.realizedUsd) : '-'}
+                    {portfolio.pnl ? formatPnl(portfolio.pnl.realizedUsd) : '-'}
                   </Text>
                 </View>
                 <View style={styles.summaryRight}>
@@ -128,7 +135,7 @@ export default function PositionsScreen() {
                       { color: (portfolio.pnl?.unrealizedUsd ?? 0) >= 0 ? cardSurface.solidProfit : cardSurface.solidLoss },
                     ]}
                   >
-                    {portfolio.pnl ? formatUsd(portfolio.pnl.unrealizedUsd) : '-'}
+                    {portfolio.pnl ? formatPnl(portfolio.pnl.unrealizedUsd) : '-'}
                   </Text>
                 </View>
               </View>
@@ -192,7 +199,7 @@ export default function PositionsScreen() {
                       </Text>
                     </View>
                     <View style={styles.holdingValue}>
-                      <Text style={styles.holdingAmount}>{formatUsd(holding.valueUsd, { compact: true })}</Text>
+                      <Text style={styles.holdingAmount}>{formatUsd(holding.valueUsd, { decimals: 2 })}</Text>
                       {holding.change24hPct !== null ? (
                         <Text
                           style={[
@@ -348,6 +355,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   demoDot: { backgroundColor: colors.riskMed, borderRadius: 999, height: 6, width: 6 },
+  liveChip: {
+    backgroundColor: 'rgba(34,197,94,0.10)',
+    borderColor: 'rgba(34,197,94,0.28)',
+  },
   liveDot: { backgroundColor: colors.positive },
   demoText: { color: colors.riskMed, fontFamily: fonts.bodyMedium, fontSize: 10 },
   liveText: { color: colors.positive },
