@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SolidCard } from '@/components/ui/solid-card'
@@ -57,10 +57,23 @@ const POSITIONS: Position[] = [
 
 const IDLE = 1_200
 
+/** Token balances are often tiny; never round them to a bare 0. */
+const formatBalance = (value: number): string => {
+  if (!Number.isFinite(value)) return '0'
+  if (value >= 1_000) return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+  if (value >= 1) return value.toFixed(3)
+  if (value >= 0.001) return value.toFixed(5)
+  if (value > 0) return value.toPrecision(3)
+  return '0'
+}
+
 export default function PositionsScreen() {
   const { account } = useSeekerWallet()
-  const { data: portfolioData } = usePortfolio(account?.address)
+  const { data: portfolioData, isLoading } = usePortfolio(account?.address)
   const portfolio = portfolioData?.portfolio
+  // Demo numbers exist only for the not-connected state. A connected wallet must
+  // never be shown balances or positions it does not own.
+  const liveMode = Boolean(account)
   const demoTotal = POSITIONS.reduce((sum, position) => sum + position.amount, 0) + IDLE
   const demoDeployed = demoTotal - IDLE
   const demoYearly = POSITIONS.reduce((sum, position) => sum + position.amount * position.apy, 0)
@@ -78,7 +91,7 @@ export default function PositionsScreen() {
             <View style={styles.demoChip}>
               <View style={[styles.demoDot, portfolio ? styles.liveDot : null]} />
               <Text style={[styles.demoText, portfolio ? styles.liveText : null]}>
-                {portfolio ? 'CoinGecko' : 'Demo'}
+                {portfolio ? 'Live wallet' : liveMode ? 'Loading' : 'Demo'}
               </Text>
             </View>
           </View>
@@ -120,6 +133,21 @@ export default function PositionsScreen() {
                 </View>
               </View>
             </SolidCard>
+          ) : liveMode ? (
+            <SolidCard section="lending" style={styles.summaryCard}>
+              <View style={styles.summaryTop}>
+                <Text style={styles.summaryLabel}>WALLET VALUE</Text>
+                <ActivityIndicator color={sections.lending.solidText} />
+              </View>
+              <View>
+                <Text style={styles.summaryAmount}>
+                  {isLoading ? 'Reading wallet' : 'No data yet'}
+                </Text>
+                <Text style={styles.summarySub}>
+                  {account ? `${account.address.slice(0, 4)}...${account.address.slice(-4)}` : ''}
+                </Text>
+              </View>
+            </SolidCard>
           ) : (
             <SolidCard section="lending" style={styles.summaryCard}>
               <View style={styles.summaryTop}>
@@ -148,18 +176,20 @@ export default function PositionsScreen() {
           {portfolio && portfolio.topHoldings.length ? (
             <>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Top holdings</Text>
+                <Text style={styles.sectionTitle}>Your holdings</Text>
                 <Text style={styles.sectionCount}>CoinGecko</Text>
               </View>
               <View style={styles.holdingsCard}>
-                {portfolio.topHoldings.slice(0, 5).map((holding, index) => (
+                {portfolio.topHoldings.slice(0, 10).map((holding, index) => (
                   <View key={`${holding.symbol}-${index}`} style={styles.holdingRow}>
                     <View style={styles.holdingIcon}>
                       <Text style={styles.holdingIconText}>{holding.symbol.slice(0, 2)}</Text>
                     </View>
                     <View style={styles.holdingName}>
                       <Text style={styles.holdingTitle}>{holding.symbol}</Text>
-                      <Text style={styles.holdingSub}>{holding.name}</Text>
+                      <Text style={styles.holdingSub}>
+                        {formatBalance(holding.balance)} {holding.symbol}
+                      </Text>
                     </View>
                     <View style={styles.holdingValue}>
                       <Text style={styles.holdingAmount}>{formatUsd(holding.valueUsd, { compact: true })}</Text>
@@ -181,12 +211,14 @@ export default function PositionsScreen() {
             </>
           ) : null}
 
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{portfolio ? 'Deployed (demo)' : 'Deployed'}</Text>
-            <Text style={styles.sectionCount}>{POSITIONS.length} positions</Text>
-          </View>
+          {!liveMode ? (
+            <>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Deployed</Text>
+                <Text style={styles.sectionCount}>{POSITIONS.length} positions</Text>
+              </View>
 
-          {POSITIONS.map((position) => (
+              {POSITIONS.map((position) => (
             <SolidCard compact key={position.id} section={position.section} style={styles.positionCard}>
               <View style={styles.positionTop}>
                 <View style={styles.positionIcon}>
@@ -233,21 +265,39 @@ export default function PositionsScreen() {
                   ]}
                 />
               </View>
-            </SolidCard>
-          ))}
+                </SolidCard>
+              ))}
 
-          <SolidCard section="lending" style={styles.idleCard}>
-            <View>
-              <Text style={styles.idleTitle}>Idle USDC</Text>
-              <Text style={styles.idleSub}>Not earning yet · {formatUsd(IDLE)}</Text>
-            </View>
-            <View style={styles.idleBadge}>
-              <Text style={styles.idleBadgeText}>0%</Text>
-            </View>
-          </SolidCard>
+              <SolidCard section="lending" style={styles.idleCard}>
+                <View>
+                  <Text style={styles.idleTitle}>Idle USDC</Text>
+                  <Text style={styles.idleSub}>Not earning yet · {formatUsd(IDLE)}</Text>
+                </View>
+                <View style={styles.idleBadge}>
+                  <Text style={styles.idleBadgeText}>0%</Text>
+                </View>
+              </SolidCard>
+            </>
+          ) : (
+            <>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>Deployed</Text>
+                <Text style={styles.sectionCount}>Not indexed</Text>
+              </View>
+              <SolidCard section="staking" style={styles.idleCard}>
+                <View style={styles.deployedNote}>
+                  <Text style={styles.idleTitle}>No protocol positions read</Text>
+                  <Text style={styles.idleSub}>
+                    Your wallet holdings are above. Lending and staking positions are not indexed yet,
+                    so Pearch does not guess.
+                  </Text>
+                </View>
+              </SolidCard>
+            </>
+          )}
 
           <Text style={styles.footnote}>
-            {portfolio ? 'Wallet value and PnL from ' : 'Demo positions until wallet connect. Once connected, '}
+            {liveMode ? 'Wallet value, holding prices and PnL from ' : 'Demo positions. Connect your wallet to see your own balances and PnL. Prices from '}
             <Text
               accessibilityRole="link"
               onPress={() => void Linking.openURL('https://www.coingecko.com')}
@@ -255,9 +305,7 @@ export default function PositionsScreen() {
             >
               CoinGecko
             </Text>
-            {portfolio
-              ? '. Deployed positions are demo until protocol position reads land.'
-              : ' fills real balances and PnL.'}
+            {liveMode ? '. Holdings are read from Solana. Protocol positions are not indexed yet.' : '.'}
           </Text>
         </ScrollView>
       </SafeAreaView>
@@ -446,6 +494,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 15,
   },
+  deployedNote: { flex: 1, gap: 1, paddingRight: 4 },
   idleTitle: { color: cardSurface.solidText, fontFamily: fonts.bodySemi, fontSize: 13 },
   idleSub: { color: cardSurface.solidMuted, fontFamily: fonts.body, fontSize: 10, marginTop: 2 },
   idleBadge: {

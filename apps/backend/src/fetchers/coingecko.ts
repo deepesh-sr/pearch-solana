@@ -322,7 +322,7 @@ export async function fetchWalletPortfolio(address: string): Promise<WalletPortf
     const totalValueUsd = Number(attrs.total_value_usd);
     const inrPerUsd = market && market.solUsd > 0 ? market.solInr / market.solUsd : 0;
     const topHoldings = (attrs.balances ?? [])
-      .filter((holding) => Number(holding.value_usd) > 1)
+      .filter((holding) => Number(holding.value_usd) > 0.01)
       .sort((a, b) => Number(b.value_usd) - Number(a.value_usd))
       .slice(0, 10)
       .map((holding) => ({
