@@ -55,6 +55,9 @@ interface TransactionPreviewSheetProps {
   onClose: () => void
 }
 
+const SOL_MINT = 'So11111111111111111111111111111111111111112'
+const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+
 /** Read-only preview wallet so judges can see a real simulation without funds. Holds mSOL and SOL. */
 const SAMPLE_PREVIEW_WALLET = 'Fr8JaD1Q8aFCfcBsfixcrRTzygWshmbehAjgQKEFs48P'
 
@@ -67,11 +70,28 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
   const [signing, setSigning] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [signature, setSignature] = useState<string | null>(null)
+  const [spendMint, setSpendMint] = useState<string | null>(null)
 
   const action = card?.action
   const canBuild = Boolean(action?.mintIn && action?.mintOut)
+  const canChooseSpend = action?.type === 'buy_peg_discount' && action.mintIn === SOL_MINT
+  const activeSpendMint = spendMint ?? action?.mintIn ?? null
+  const spendSymbol = activeSpendMint === USDC_MINT ? 'USDC' : 'SOL'
   const previewAddress = account?.address ?? SAMPLE_PREVIEW_WALLET
   const palette = sections[card?.section ?? 'lending']
+
+  useEffect(() => {
+    setSpendMint(action?.mintIn ?? null)
+  }, [card?.id, action?.mintIn])
+
+  const friendlyError = (message: string): string => {
+    if (/insufficient funds/i.test(message)) {
+      return spendSymbol === 'USDC'
+        ? 'This swap spends USDC and still needs a little SOL for the network fee. Keep a small SOL balance. If your USDC is below the amount, lower the notional.'
+        : 'This swap spends SOL. You need enough SOL for the swap plus a little SOL for the fee. If you only hold USDC, switch Spend to USDC.'
+    }
+    return message
+  }
 
   useEffect(() => {
     if (!card || !canBuild) return
@@ -88,7 +108,7 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             userPublicKey: previewAddress,
-            inputMint: action?.mintIn,
+            inputMint: activeSpendMint,
             outputMint: action?.mintOut,
             amountUsd: notional,
             slippageBps: 50,
@@ -111,7 +131,7 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
         if (cancelled) return
         setSim(simJson)
       } catch (e) {
-        if (!cancelled) setError(String(e).replace(/^Error:\s*/, ''))
+        if (!cancelled) setError(friendlyError(String(e).replace(/^Error:\s*/, '')))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -120,7 +140,7 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
     return () => {
       cancelled = true
     }
-  }, [card?.id, canBuild, previewAddress, notional, action?.mintIn, action?.mintOut])
+  }, [card?.id, canBuild, previewAddress, notional, activeSpendMint, action?.mintOut])
 
   if (!card) return null
 
@@ -164,6 +184,27 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
               </Pressable>
             </View>
 
+            {canChooseSpend ? (
+              <View style={styles.spendRow}>
+                <Text style={styles.spendLabel}>SPEND</Text>
+                {[SOL_MINT, USDC_MINT].map((mint) => {
+                  const active = activeSpendMint === mint
+                  return (
+                    <Pressable
+                      key={mint}
+                      accessibilityState={{ selected: active }}
+                      onPress={() => setSpendMint(mint)}
+                      style={[styles.spendChip, active ? styles.spendChipActive : null]}
+                    >
+                      <Text style={[styles.spendChipText, active ? styles.spendChipTextActive : null]}>
+                        {mint === USDC_MINT ? 'USDC' : 'SOL'}
+                      </Text>
+                    </Pressable>
+                  )
+                })}
+              </View>
+            ) : null}
+
             {!account ? (
               <View style={styles.demoNote}>
                 <Ionicons color={colors.riskMed} name="flask-outline" size={14} />
@@ -189,6 +230,14 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
 
             {build ? (
               <>
+                <View style={styles.requirementRow}>
+                  <Ionicons color={colors.riskMed} name="wallet-outline" size={13} />
+                  <Text style={styles.requirementText}>
+                    You need {build.inAmountUi.toFixed(4)} {build.inputSymbol} plus a little SOL
+                    for the network fee.
+                  </Text>
+                </View>
+
                 <View style={styles.sendReceiveRow}>
                   <View style={styles.amountTile}>
                     <Text style={styles.tileLabel}>YOU SEND</Text>
@@ -345,6 +394,46 @@ const styles = StyleSheet.create({
   block: { gap: 10 },
   blockTitle: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 13 },
   body: { color: colors.textDim, fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
+  spendRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  spendLabel: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 8,
+    letterSpacing: 1,
+    marginRight: 2,
+  },
+  spendChip: {
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  spendChipActive: { backgroundColor: '#4460EE', borderColor: '#4460EE' },
+  spendChipText: { color: colors.textDim, fontFamily: fonts.bodySemi, fontSize: 10 },
+  spendChipTextActive: { color: '#FFFFFF' },
+  requirementRow: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(251,191,36,0.07)',
+    borderColor: 'rgba(251,191,36,0.22)',
+    borderRadius: 12,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 7,
+    padding: 10,
+  },
+  requirementText: {
+    color: colors.textDim,
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 10,
+    lineHeight: 14,
+  },
   demoNote: {
     alignItems: 'center',
     backgroundColor: 'rgba(251,191,36,0.07)',
