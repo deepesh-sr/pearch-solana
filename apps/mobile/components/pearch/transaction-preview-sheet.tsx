@@ -85,6 +85,9 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
   }, [card?.id, action?.mintIn])
 
   const friendlyError = (message: string): string => {
+    if (/failed to get quotes|could not route|no route/i.test(message)) {
+      return 'Jupiter could not route this amount. Try a larger notional, like $10 or more.'
+    }
     if (/insufficient funds/i.test(message)) {
       return spendSymbol === 'USDC'
         ? 'This swap spends USDC and still needs a little SOL for the network fee. Keep a small SOL balance. If your USDC is below the amount, lower the notional.'
@@ -112,6 +115,7 @@ export function TransactionPreviewSheet({ card, notional, onClose }: Transaction
             outputMint: action?.mintOut,
             amountUsd: notional,
             slippageBps: 50,
+            checkFunds: Boolean(account),
           }),
         })
         const buildJson = await buildRes.json()

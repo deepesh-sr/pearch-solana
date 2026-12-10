@@ -11,11 +11,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
+import { CoinGeckoAttribution } from '@/components/ui/coingecko-attribution'
 import { SolidHeroCard } from '@/components/pearch/solid-hero-card'
 import { SkrBonusCard } from '@/components/pearch/skr-bonus-card'
 import { OpportunitySheet } from '@/components/pearch/opportunity-sheet'
@@ -43,6 +45,8 @@ export default function RadarScreen() {
   const { account } = useSeekerWallet()
   const { cards, market, skr, isDemo, isFetching, refetch } = useOpportunities()
   const [notional, setNotional] = useState(1_000)
+  const [customText, setCustomText] = useState('')
+  const [customActive, setCustomActive] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
   const [selected, setSelected] = useState<Opportunity | null>(null)
   const [previewCard, setPreviewCard] = useState<Opportunity | null>(null)
@@ -137,6 +141,7 @@ export default function RadarScreen() {
               <View style={styles.brandText}>
                 <Text style={styles.brand}>PEARCH</Text>
                 <Text style={styles.tagline}>yield radar for Solana</Text>
+                <CoinGeckoAttribution style={styles.brandAttribution} />
               </View>
               <Pressable
                 onPress={() => router.push('/profile')}
@@ -170,25 +175,51 @@ export default function RadarScreen() {
           </View>
 
           <View style={styles.notionalBlock}>
-            <Text style={styles.notionalLabel}>If I move</Text>
-            <View style={styles.notionalRow}>
-              {NOTIONALS.map((option) => {
-                const active = option.value === notional
-                return (
-                  <Pressable
-                    key={option.value}
-                    onPress={() => {
-                      void Haptics.selectionAsync()
-                      setNotional(option.value)
-                    }}
-                    style={[styles.notionalChip, active ? styles.notionalChipActive : null]}
-                  >
-                    <Text style={[styles.notionalText, active ? styles.notionalTextActive : null]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                )
-              })}
+            <View style={styles.notionalTop}>
+              <Text style={styles.notionalLabel}>If I move</Text>
+              <View style={styles.notionalRow}>
+                {NOTIONALS.map((option) => {
+                  const active = !customActive && option.value === notional
+                  return (
+                    <Pressable
+                      key={option.value}
+                      onPress={() => {
+                        void Haptics.selectionAsync()
+                        setNotional(option.value)
+                        setCustomActive(false)
+                        setCustomText('')
+                      }}
+                      style={[styles.notionalChip, active ? styles.notionalChipActive : null]}
+                    >
+                      <Text style={[styles.notionalText, active ? styles.notionalTextActive : null]}>
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  )
+                })}
+              </View>
+            </View>
+            <View style={styles.customRow}>
+              <Text style={styles.customLabel}>Custom</Text>
+              <View style={styles.customInputWrap}>
+                <Text style={styles.customDollar}>$</Text>
+                <TextInput
+                  keyboardType="decimal-pad"
+                  placeholder="250"
+                  placeholderTextColor={colors.textFaint}
+                  value={customText}
+                  onChangeText={(text) => {
+                    setCustomText(text)
+                    const value = Number(text.replace(',', '.'))
+                    if (Number.isFinite(value) && value >= 1 && value <= 1_000_000) {
+                      setNotional(value)
+                      setCustomActive(true)
+                    }
+                  }}
+                  style={styles.customInput}
+                />
+                <Text style={styles.customUnit}>USD</Text>
+              </View>
             </View>
           </View>
           <ScrollView
@@ -313,6 +344,7 @@ const styles = StyleSheet.create({
     height: 34,
     width: 34,
   },
+  brandAttribution: { marginTop: 3 },
   brandText: { flex: 1 },
   brand: {
     color: colors.text,
@@ -426,16 +458,44 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
   notionalBlock: {
-    alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 16,
     borderWidth: 1,
-    flexDirection: 'row',
-    gap: 10,
+    gap: 7,
     paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingVertical: 9,
   },
+  notionalTop: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  customRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  customLabel: {
+    color: colors.textFaint,
+    fontFamily: fonts.bodySemi,
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+  customInputWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.line,
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 1,
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  customDollar: { color: colors.textDim, fontFamily: fonts.bodySemi, fontSize: 12 },
+  customInput: {
+    color: colors.text,
+    flex: 1,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 12,
+    height: 20,
+    padding: 0,
+  },
+  customUnit: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 8 },
   notionalLabel: {
     color: colors.textFaint,
     fontFamily: fonts.bodySemi,

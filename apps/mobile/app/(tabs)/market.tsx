@@ -5,6 +5,7 @@ import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View 
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SectionChip } from '@/components/ui/section-chip'
+import { CoinGeckoAttribution } from '@/components/ui/coingecko-attribution'
 import { SolidCard } from '@/components/ui/solid-card'
 import { useLongTail, type LongTailLane } from '@/data/use-long-tail'
 import { useMarket } from '@/data/use-market'
@@ -98,6 +99,8 @@ export default function MarketScreen() {
               </Text>
             </View>
           </View>
+
+          <CoinGeckoAttribution style={styles.marketAttribution} />
 
           {lsts.length ? (
             <View style={styles.lstTicker}>
@@ -433,6 +436,7 @@ const styles = StyleSheet.create({
   sourceDotPartial: { backgroundColor: colors.riskMed },
   sourceDotDemo: { backgroundColor: colors.textFaint },
   sourceText: { color: colors.textDim, fontFamily: fonts.bodyMedium, fontSize: 10 },
+  marketAttribution: { marginTop: -8 },
   lstTicker: {
     alignItems: 'center',
     backgroundColor: colors.surface,

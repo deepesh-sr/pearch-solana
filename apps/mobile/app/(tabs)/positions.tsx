@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SolidCard } from '@/components/ui/solid-card'
@@ -247,9 +247,17 @@ export default function PositionsScreen() {
           </SolidCard>
 
           <Text style={styles.footnote}>
+            {portfolio ? 'Wallet value and PnL from ' : 'Demo positions until wallet connect. Once connected, '}
+            <Text
+              accessibilityRole="link"
+              onPress={() => void Linking.openURL('https://www.coingecko.com')}
+              style={styles.link}
+            >
+              CoinGecko
+            </Text>
             {portfolio
-              ? 'Wallet value and PnL from CoinGecko. Deployed positions are demo until protocol position reads land.'
-              : 'Demo positions until wallet connect. Once connected, CoinGecko fills real balances and PnL.'}
+              ? '. Deployed positions are demo until protocol position reads land.'
+              : ' fills real balances and PnL.'}
           </Text>
         </ScrollView>
       </SafeAreaView>
@@ -447,6 +455,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   idleBadgeText: { color: cardSurface.solidText, fontFamily: fonts.bodySemi, fontSize: 11 },
+  link: { color: '#2E4BD8', textDecorationLine: 'underline' },
   footnote: {
     color: colors.textFaint,
     fontFamily: fonts.body,

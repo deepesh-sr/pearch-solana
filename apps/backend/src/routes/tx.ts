@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { Connection, PublicKey } from "@solana/web3.js";
 import { config } from "../config/env.js";
 import { fetchPrices } from "../fetchers/coingecko.js";
 
@@ -73,7 +74,17 @@ async function jupiterOrder(params: {
     headers: { accept: "application/json", "x-api-key": config.jupiterApiKey },
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) throw new Error(`Jupiter order HTTP ${res.status}`);
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    let detail = text;
+    try {
+      const parsed = JSON.parse(text) as { error?: string };
+      if (parsed.error) detail = parsed.error;
+    } catch {
+      // keep the raw text
+    }
+    throw new Error(`Jupiter: ${detail || `HTTP ${res.status}`}`);
+  }
   return (await res.json()) as JupiterOrder;
 }
 
@@ -174,6 +185,38 @@ async function simulate(transaction: string, userPublicKey: string) {
   };
 }
 
+const connection = new Connection(config.solanaRpcUrl, "confirmed");
+
+async function fundingError(params: {
+  userPublicKey: string;
+  inputMint: string;
+  amountUi: number;
+  symbol: string;
+}): Promise<string | null> {
+  const owner = new PublicKey(params.userPublicKey);
+  const solLamports = await connection.getBalance(owner);
+  if (solLamports < 1_000_000) {
+    return `You need at least 0.001 SOL for the network fee. Your wallet has ${(solLamports / 1e9).toFixed(4)} SOL.`;
+  }
+  if (params.inputMint === SOL_MINT) {
+    if (solLamports < params.amountUi * 1e9 + 1_000_000) {
+      return `Not enough SOL. This swap needs ${params.amountUi.toFixed(4)} SOL plus a network fee.`;
+    }
+    return null;
+  }
+  const accounts = await connection.getParsedTokenAccountsByOwner(owner, {
+    mint: new PublicKey(params.inputMint),
+  });
+  const balance = accounts.value.reduce(
+    (sum, account) => sum + Number(account.account.data.parsed.info.tokenAmount.uiAmount ?? 0),
+    0,
+  );
+  if (balance + 1e-9 < params.amountUi) {
+    return `You have ${balance.toFixed(2)} ${params.symbol}. This swap needs ${params.amountUi.toFixed(2)} ${params.symbol}. Add more ${params.symbol} or choose a smaller notional.`;
+  }
+  return null;
+}
+
 export async function txRoutes(app: FastifyInstance): Promise<void> {
   app.post("/tx/build", async (req, reply) => {
     const body = req.body as {
@@ -182,6 +225,7 @@ export async function txRoutes(app: FastifyInstance): Promise<void> {
       outputMint?: string;
       amountUsd?: number;
       slippageBps?: number;
+      checkFunds?: boolean;
     };
     const { userPublicKey, inputMint, outputMint } = body;
     const amountUsd = Number(body.amountUsd);
@@ -201,6 +245,15 @@ export async function txRoutes(app: FastifyInstance): Promise<void> {
       const price = await mintPriceUsd(inputMint);
       const amount = Math.floor((amountUsd / price) * 10 ** inputMeta.decimals);
       if (amount < 1) return reply.code(400).send({ error: "amount too small for this token" });
+      if (body.checkFunds) {
+        const error = await fundingError({
+          userPublicKey,
+          inputMint,
+          amountUi: amount / 10 ** inputMeta.decimals,
+          symbol: inputMeta.symbol,
+        }).catch(() => null);
+        if (error) return reply.code(400).send({ error });
+      }
       const order = await jupiterOrder({
         inputMint,
         outputMint,

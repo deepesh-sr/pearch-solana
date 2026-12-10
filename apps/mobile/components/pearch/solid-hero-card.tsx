@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'r
 import { SolidCard } from '@/components/ui/solid-card'
 import { fonts, riskColorOnCard, riskStyles, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
-import { formatBps, formatPct, formatUsd } from '@/utils/format'
+import { formatBps, formatGainUsd, formatPct, formatUsd } from '@/utils/format'
 
 interface SolidHeroCardProps {
   card: Opportunity
@@ -14,7 +14,7 @@ interface SolidHeroCardProps {
 }
 
 function netYearFor(card: Opportunity, notional: number): number {
-  return Math.round((notional * (card.netBps ?? 0)) / 10_000)
+  return (notional * (card.netBps ?? 0)) / 10_000
 }
 
 export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: SolidHeroCardProps) {
@@ -24,7 +24,7 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
   const netYear = netYearFor(card, notional)
   const isLoss = !card.annualizable || (card.netBps ?? 0) < 0
   const hasPreview = Boolean(card.action?.mintIn && card.action?.mintOut)
-  const amountText = isLoss ? formatBps(card.netBps) : formatUsd(netYear)
+  const amountText = isLoss ? formatBps(card.netBps) : formatGainUsd(netYear)
   const pegMatch = card.subtitle.match(/([\d.]+%)/)
   const isPeg =
     card.subtitle.toLowerCase().includes('peg') ||
@@ -54,9 +54,9 @@ export function SolidHeroCard({ card, notional, kicker, onPress, onPreview }: So
 
   const description =
     card.kind === 'better_rate'
-      ? `Move ${formatUsd(notional)} from ${card.fromProtocol ?? 'your pool'} to ${card.toProtocol ?? card.protocol} to earn about ${formatUsd(Math.abs(netYear))}/year more.`
+      ? `Move ${formatUsd(notional)} from ${card.fromProtocol ?? 'your pool'} to ${card.toProtocol ?? card.protocol} to earn about ${formatGainUsd(Math.abs(netYear))}/year more.`
       : card.kind === 'yield_switch'
-        ? `Swap ${formatUsd(notional)} from ${card.fromAsset ?? 'one LST'} to ${card.toAsset ?? card.asset} to earn about ${formatUsd(Math.abs(netYear))}/year more.`
+        ? `Swap ${formatUsd(notional)} from ${card.fromAsset ?? 'one LST'} to ${card.toAsset ?? card.asset} to earn about ${formatGainUsd(Math.abs(netYear))}/year more.`
         : isPeg
           ? `Buy ${card.asset} at ${badgeValue} below redeem value. Redemption can take time.`
           : card.kind === 'money_alert'

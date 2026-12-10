@@ -6,7 +6,7 @@ import { GradientButton } from '@/components/ui/gradient-button'
 import { RiskBadge } from '@/components/ui/risk-badge'
 import { colors, fonts, radii, sections } from '@/theme/tokens'
 import type { Opportunity } from '@/data/types'
-import { formatBps, formatPct, formatUsd, timeAgo } from '@/utils/format'
+import { formatBps, formatGainUsd, formatPct, formatUsd, timeAgo } from '@/utils/format'
 
 interface OpportunitySheetProps {
   card: Opportunity | null
@@ -33,7 +33,7 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
     card.asset !== 'USDC' &&
     card.asset !== 'USDT'
   const netYear =
-    card.annualizable && card.netBps !== null ? Math.round((notional * card.netBps) / 10_000) : null
+    card.annualizable && card.netBps !== null ? (notional * card.netBps) / 10_000 : null
   const showCompare =
     card.alternativeLabel.length > 0 && card.alternativeLabel !== 'Alternative'
   const isLendingMove = card.action?.type === 'move_lending'
@@ -78,7 +78,11 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
         ? 'Redemption can take time'
         : 'Protocol liquidity applies'
   const exitCostText = isLst ? '~25 bps est.' : 'Network fee only'
-  const usd = (value: number) => formatUsd(value, { decimals: Math.abs(value) < 100 ? 2 : 0 })
+  const usd = (value: number) => {
+    const abs = Math.abs(value)
+    if (abs > 0 && abs < 0.01) return `${value < 0 ? '-' : ''}<$0.01`
+    return formatUsd(value, { decimals: abs < 100 ? 2 : 0 })
+  }
   const signed = (value: number) => `${value >= 0 ? '+' : ''}${usd(value)}`
   const scenarioRows: { label: string; value: string; positive: boolean }[] = []
   if (annualGain !== null) {
@@ -138,7 +142,7 @@ export function OpportunitySheet({ card, notional, onClose, onPreview }: Opportu
               <Text style={styles.kicker}>IF YOU MOVE {formatUsd(notional)}</Text>
               {netYear !== null ? (
                 <View style={styles.amountRow}>
-                  <Text style={styles.amount}>{formatUsd(netYear)}</Text>
+                  <Text style={styles.amount}>{formatGainUsd(netYear)}</Text>
                   <Text style={styles.perYear}>/year</Text>
                 </View>
               ) : (

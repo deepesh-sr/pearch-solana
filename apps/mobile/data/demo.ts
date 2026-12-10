@@ -48,7 +48,7 @@ export const DEMO_SKR = {
   sources: ['Demo fallback'],
 }
 
-export const DEMO_OPPORTUNITIES: Opportunity[] = [
+const DEMO_BASE: Opportunity[] = [
   {
     id: 'demo-inf-switch',
     kind: 'yield_switch',
@@ -223,3 +223,41 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     fetchedAt: iso(-2 * 60 * 1000),
   },
 ]
+
+const DEMO_FROM_TO: Record<
+  string,
+  Pick<Opportunity, 'fromProtocol' | 'toProtocol' | 'fromAsset' | 'toAsset'>
+> = {
+  'demo-inf-switch': {
+    fromProtocol: 'Marinade',
+    toProtocol: 'Sanctum',
+    fromAsset: 'mSOL',
+    toAsset: 'INF',
+  },
+  'demo-sol-move': {
+    fromProtocol: 'Kamino',
+    toProtocol: 'MarginFi',
+    fromAsset: 'SOL',
+    toAsset: 'SOL',
+  },
+  'demo-usdt-move': {
+    fromProtocol: 'Kamino',
+    toProtocol: 'MarginFi',
+    fromAsset: 'USDT',
+    toAsset: 'USDT',
+  },
+  'demo-usdc-move': {
+    fromProtocol: 'Kamino',
+    toProtocol: 'MarginFi',
+    fromAsset: 'USDC',
+    toAsset: 'USDC',
+  },
+  'demo-usdc-drop': { fromProtocol: 'Kamino', fromAsset: 'USDC' },
+  'demo-usdt-drop': { fromProtocol: 'Kamino', fromAsset: 'USDT' },
+  'demo-msol-peg': { fromProtocol: 'Marinade', fromAsset: 'mSOL' },
+}
+
+export const DEMO_OPPORTUNITIES: Opportunity[] = DEMO_BASE.map((card) => ({
+  ...card,
+  ...DEMO_FROM_TO[card.id],
+}))

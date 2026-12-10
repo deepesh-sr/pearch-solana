@@ -20,6 +20,14 @@ export function formatUsd(
   })}`
 }
 
+/** Small yield amounts: never show a misleading $0. */
+export function formatGainUsd(value: number): string {
+  const abs = Math.abs(value)
+  if (abs > 0 && abs < 0.01) return `${value < 0 ? '-' : ''}<$0.01`
+  if (abs < 1) return `${value < 0 ? '-' : ''}$${abs.toFixed(2)}`
+  return formatUsd(value)
+}
+
 /** Kept for older data; UI uses USD/USDC. */
 
 export function formatBps(bps: number | null): string {
