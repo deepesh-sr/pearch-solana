@@ -6,8 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pearch",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#06080C",    "ios": {
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#EDF3FF",
+    "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.pearch.app"
     },
@@ -19,7 +20,9 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -39,12 +42,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 160,
+          "image": "./assets/images/logo-circle.png",
+          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#06080C",
+          "backgroundColor": "#EDF3FF",
           "dark": {
-            "backgroundColor": "#06080C"
+            "backgroundColor": "#EDF3FF"
           }
         }
       ],

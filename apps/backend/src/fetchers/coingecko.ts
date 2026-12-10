@@ -5,6 +5,61 @@ import type { Insight, MarketSnapshot, RiskMetrics, WalletPortfolio } from "@pea
 
 export const CG_ATTRIBUTION = "Market data by CoinGecko";
 
+export type LongTailLane = "rwa" | "tbill" | "credit";
+
+const LONG_TAIL_CATEGORIES: Record<LongTailLane, string> = {
+  rwa: "real-world-assets-rwa",
+  tbill: "tokenized-treasuries",
+  credit: "tokenized-credit",
+};
+
+interface RawMarketCoin {
+  id: string;
+  symbol: string;
+  name: string;
+  image: string | null;
+  current_price: number | null;
+  price_change_percentage_24h_in_currency: number | null;
+  price_change_percentage_7d_in_currency: number | null;
+  market_cap: number | null;
+  total_volume: number | null;
+}
+
+export interface LongTailCoin {
+  id: string;
+  symbol: string;
+  name: string;
+  image: string | null;
+  priceUsd: number | null;
+  change24hPct: number | null;
+  change7dPct: number | null;
+  marketCapUsd: number | null;
+  volumeUsd: number | null;
+}
+
+/** CoinGecko category scan for long-tail / RWA assets. Prices only, no APY. */
+export async function fetchLongTail(lane: LongTailLane, perPage = 6): Promise<LongTailCoin[]> {
+  const category = LONG_TAIL_CATEGORIES[lane];
+  return cached(`cg:longtail:${lane}:${perPage}`, 5 * 60_000, async () => {
+    const rows = await getJson<RawMarketCoin[]>(
+      `${base()}/coins/markets?vs_currency=usd&category=${category}&order=market_cap_desc&per_page=${perPage}&page=1&sparkline=false&price_change_percentage=24h,7d`,
+      auth(),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      symbol: row.symbol.toUpperCase(),
+      name: row.name,
+      image: row.image,
+      priceUsd: row.current_price,
+      change24hPct: row.price_change_percentage_24h_in_currency,
+      change7dPct: row.price_change_percentage_7d_in_currency,
+      marketCapUsd: row.market_cap,
+      volumeUsd: row.total_volume,
+    }));
+  });
+}
+
+
 // Key present → Pro host + header. No key yet → public demo host (rate-limited, fine for dev).
 const base = (): string =>
   config.coingeckoApiKey

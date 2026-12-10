@@ -42,6 +42,12 @@ const LSTS: LstDef[] = [
     mint: INF_MINT,
     cgId: "socean-staked-sol", // CoinGecko id verified via /search Dec 7
   },
+  {
+    symbol: "JupSOL",
+    protocol: "jupiter",
+    mint: "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+    cgId: "jupiter-staked-sol",
+  },
 ];
 
 /** jitoSOL protocol rate = totalLamports / poolTokenSupply (official SPL stake-pool method). */
@@ -121,12 +127,17 @@ export async function fetchLstRates(): Promise<{ rates: RateSnapshot[]; errors: 
             return null;
           }),
         ]);
-        const exchangeRate = await PROTOCOL_RATE[lst.protocol]().catch((e: unknown) => {
-          errors.push({ source: `rpc:${lst.protocol}`, message: String(e) });
-          return null;
-        });
+        const protocolRate = PROTOCOL_RATE[lst.protocol];
+        const exchangeRate = protocolRate
+          ? await protocolRate().catch((e: unknown) => {
+              errors.push({ source: `rpc:${lst.protocol}`, message: String(e) });
+              return null;
+            })
+          : null;
         const sources: string[] = [`jupiter quote (${lst.symbol}->SOL)`];
-        if (exchangeRate !== null) sources.unshift(RPC_SOURCE[lst.protocol]);
+        if (exchangeRate !== null && RPC_SOURCE[lst.protocol]) {
+          sources.unshift(RPC_SOURCE[lst.protocol]);
+        }
         if (apy) sources.push("coingecko market_chart 30d");
         rates.push({
           protocol: lst.protocol,

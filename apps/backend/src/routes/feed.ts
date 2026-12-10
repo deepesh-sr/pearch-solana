@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import type { FeedResponse } from "@pearch/shared";
-import { CG_ATTRIBUTION, fetchInsights, fetchMarketSnapshot, fetchWalletPortfolio } from "../fetchers/coingecko.js";
+import { CG_ATTRIBUTION, fetchInsights, fetchLongTail, fetchMarketSnapshot, fetchRiskForAsset, fetchWalletPortfolio, type LongTailLane } from "../fetchers/coingecko.js";
 import { fetchSkrStaking } from "../fetchers/skr.js";
 import { getActiveCards, getCardById } from "../lib/db.js";
 import { evaluateTriggers } from "../triggers/engine.js";
@@ -20,8 +20,19 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.get("/market", async () => {
-    const market = await fetchMarketSnapshot();
-    return { market, attribution: CG_ATTRIBUTION };
+    const [market, risk30d] = await Promise.all([
+      fetchMarketSnapshot(),
+      fetchRiskForAsset("SOL").catch(() => null),
+    ]);
+    return { market: { ...market, risk30d }, attribution: CG_ATTRIBUTION };
+  });
+
+  app.get("/longtail", async (req) => {
+    const q = req.query as { lane?: string; per_page?: string };
+    const lane: LongTailLane = q.lane === "tbill" || q.lane === "credit" ? q.lane : "rwa";
+    const perPage = Math.min(Math.max(Number(q.per_page ?? 6), 3), 12);
+    const coins = await fetchLongTail(lane, perPage);
+    return { lane, count: coins.length, coins, updatedAt: new Date().toISOString(), attribution: CG_ATTRIBUTION };
   });
 
   app.get("/insights", async (req) => {

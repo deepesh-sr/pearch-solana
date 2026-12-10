@@ -18,7 +18,7 @@ export default function TabsLayout() {
           letterSpacing: 0.2,
         },
         tabBarStyle: {
-          backgroundColor: 'rgba(8,11,16,0.96)',
+          backgroundColor: 'rgba(250,252,255,0.97)',
           borderTopColor: colors.line,
           borderTopWidth: 1,
           height: 58 + insets.bottom,
@@ -33,6 +33,15 @@ export default function TabsLayout() {
         options={{
           title: 'Radar',
           tabBarIcon: ({ color, size }) => <Ionicons color={String(color)} name="pulse" size={size - 2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="market"
+        options={{
+          title: 'Market',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons color={String(color)} name="stats-chart-outline" size={size - 2} />
+          ),
         }}
       />
       <Tabs.Screen

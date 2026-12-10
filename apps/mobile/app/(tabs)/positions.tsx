@@ -1,13 +1,12 @@
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
-import { GradientCard } from '@/components/ui/gradient-card'
+import { SolidCard } from '@/components/ui/solid-card'
 import { RiskBadge } from '@/components/ui/risk-badge'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { usePortfolio } from '@/data/use-portfolio'
-import { colors, fonts, sections, type RiskTier, type SectionKey } from '@/theme/tokens'
+import { cardSurface, colors, fonts, sections, type RiskTier, type SectionKey } from '@/theme/tokens'
 import { formatPct, formatUsd } from '@/utils/format'
 
 interface Position {
@@ -85,10 +84,10 @@ export default function PositionsScreen() {
           </View>
 
           {portfolio ? (
-            <GradientCard section="lending" size="hero" style={styles.summaryCard}>
+            <SolidCard section="lending" style={styles.summaryCard}>
               <View style={styles.summaryTop}>
                 <Text style={styles.summaryLabel}>WALLET VALUE</Text>
-                <Ionicons color={colors.textDim} name="wallet-outline" size={16} />
+                <Ionicons color={sections.lending.solidText} name="wallet-outline" size={16} />
               </View>
               <View>
                 <Text style={styles.summaryAmount}>{formatUsd(portfolio.totalValueUsd)}</Text>
@@ -102,7 +101,7 @@ export default function PositionsScreen() {
                   <Text
                     style={[
                       styles.summaryYear,
-                      { color: (portfolio.pnl?.realizedUsd ?? 0) >= 0 ? colors.positive : colors.negative },
+                      { color: (portfolio.pnl?.realizedUsd ?? 0) >= 0 ? cardSurface.solidProfit : cardSurface.solidLoss },
                     ]}
                   >
                     {portfolio.pnl ? formatUsd(portfolio.pnl.realizedUsd) : '-'}
@@ -113,19 +112,19 @@ export default function PositionsScreen() {
                   <Text
                     style={[
                       styles.summaryYear,
-                      { color: (portfolio.pnl?.unrealizedUsd ?? 0) >= 0 ? colors.positive : colors.negative },
+                      { color: (portfolio.pnl?.unrealizedUsd ?? 0) >= 0 ? cardSurface.solidProfit : cardSurface.solidLoss },
                     ]}
                   >
                     {portfolio.pnl ? formatUsd(portfolio.pnl.unrealizedUsd) : '-'}
                   </Text>
                 </View>
               </View>
-            </GradientCard>
+            </SolidCard>
           ) : (
-            <GradientCard section="lending" size="hero" style={styles.summaryCard}>
+            <SolidCard section="lending" style={styles.summaryCard}>
               <View style={styles.summaryTop}>
                 <Text style={styles.summaryLabel}>TOTAL WATCHED</Text>
-                <Ionicons color={colors.textDim} name="eye-outline" size={16} />
+                <Ionicons color={sections.lending.solidText} name="eye-outline" size={16} />
               </View>
               <View>
                 <Text style={styles.summaryAmount}>{formatUsd(demoTotal)}</Text>
@@ -136,17 +135,17 @@ export default function PositionsScreen() {
               <View style={styles.summaryBottom}>
                 <View>
                   <Text style={styles.summaryLabel}>EST. YEARLY</Text>
-                  <Text style={styles.summaryYear}>{formatUsd(demoYearly)}</Text>
+                  <Text style={[styles.summaryYear, styles.summaryProfit]}>{formatUsd(demoYearly)}</Text>
                 </View>
                 <View style={styles.summaryRight}>
                   <Text style={styles.summaryLabel}>BLENDED APY</Text>
-                  <Text style={styles.summaryYear}>{formatPct(demoYearly / demoTotal)}</Text>
+                  <Text style={[styles.summaryYear, styles.summaryProfit]}>{formatPct(demoYearly / demoTotal)}</Text>
                 </View>
               </View>
-            </GradientCard>
+            </SolidCard>
           )}
 
-          {portfolio ? (
+          {portfolio && portfolio.topHoldings.length ? (
             <>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Top holdings</Text>
@@ -188,10 +187,10 @@ export default function PositionsScreen() {
           </View>
 
           {POSITIONS.map((position) => (
-            <GradientCard key={position.id} section={position.section} size="medium">
+            <SolidCard compact key={position.id} section={position.section} style={styles.positionCard}>
               <View style={styles.positionTop}>
                 <View style={styles.positionIcon}>
-                  <Ionicons color={sections[position.section].hue} name={sections[position.section].icon} size={16} />
+                  <Ionicons color={sections[position.section].solidText} name={sections[position.section].icon} size={16} />
                 </View>
                 <View style={styles.positionName}>
                   <Text style={styles.positionTitle}>
@@ -199,7 +198,7 @@ export default function PositionsScreen() {
                   </Text>
                   <Text style={styles.positionUnits}>{position.units ?? formatUsd(position.amount)}</Text>
                 </View>
-                <RiskBadge tier={position.riskTier} />
+                <RiskBadge onCard tier={position.riskTier} />
               </View>
 
               <View style={styles.positionStats}>
@@ -221,23 +220,23 @@ export default function PositionsScreen() {
 
               {position.note ? (
                 <View style={styles.noteRow}>
-                  <Ionicons color={colors.riskMed} name="pulse-outline" size={12} />
+                  <Ionicons color={cardSurface.solidRiskMedium} name="pulse-outline" size={12} />
                   <Text style={styles.noteText}>{position.note}</Text>
                 </View>
               ) : null}
 
               <View style={styles.barTrack}>
-                <LinearGradient
-                  colors={[sections[position.section].hue, 'rgba(255,255,255,0.10)']}
-                  end={{ x: 1, y: 0 }}
-                  start={{ x: 0, y: 0 }}
-                  style={[styles.barFill, { width: `${Math.min(100, (position.amount / demoDeployed) * 100)}%` }]}
+                <View
+                  style={[
+                    styles.barFill,
+                    { width: `${Math.min(100, (position.amount / demoDeployed) * 100)}%` },
+                  ]}
                 />
               </View>
-            </GradientCard>
+            </SolidCard>
           ))}
 
-          <View style={styles.idleCard}>
+          <SolidCard section="lending" style={styles.idleCard}>
             <View>
               <Text style={styles.idleTitle}>Idle USDC</Text>
               <Text style={styles.idleSub}>Not earning yet · {formatUsd(IDLE)}</Text>
@@ -245,7 +244,7 @@ export default function PositionsScreen() {
             <View style={styles.idleBadge}>
               <Text style={styles.idleBadgeText}>0%</Text>
             </View>
-          </View>
+          </SolidCard>
 
           <Text style={styles.footnote}>
             {portfolio
@@ -296,38 +295,43 @@ const styles = StyleSheet.create({
   liveDot: { backgroundColor: colors.positive },
   demoText: { color: colors.riskMed, fontFamily: fonts.bodyMedium, fontSize: 10 },
   liveText: { color: colors.positive },
-  summaryCard: { minHeight: 196 },
+  summaryCard: {
+    justifyContent: 'space-between',
+    minHeight: 196,
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+  },
   summaryTop: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   summaryLabel: {
-    color: colors.textFaint,
+    color: cardSurface.solidMuted,
     fontFamily: fonts.bodySemi,
     fontSize: 8,
     letterSpacing: 1.2,
   },
   summaryAmount: {
-    color: colors.text,
+    color: cardSurface.solidText,
     fontFamily: fonts.display,
     fontSize: 38,
     letterSpacing: -1.2,
     marginTop: 4,
   },
   summarySub: {
-    color: colors.textDim,
+    color: cardSurface.solidMuted,
     fontFamily: fonts.body,
     fontSize: 11,
     marginTop: 2,
   },
   summaryBottom: { flexDirection: 'row', justifyContent: 'space-between' },
   summaryYear: {
-    color: colors.positive,
     fontFamily: fonts.displaySemi,
     fontSize: 15,
     marginTop: 3,
   },
+  summaryProfit: { color: cardSurface.solidProfit },
   summaryRight: { alignItems: 'flex-end' },
   sectionHeader: {
     alignItems: 'baseline',
@@ -338,7 +342,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 15 },
   sectionCount: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 10 },
   holdingsCard: {
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 18,
     borderWidth: 1,
@@ -355,7 +359,7 @@ const styles = StyleSheet.create({
   },
   holdingIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 9,
     height: 28,
     justifyContent: 'center',
@@ -368,10 +372,11 @@ const styles = StyleSheet.create({
   holdingValue: { alignItems: 'flex-end' },
   holdingAmount: { color: colors.text, fontFamily: fonts.displayMedium, fontSize: 12 },
   holdingChange: { fontFamily: fonts.bodyMedium, fontSize: 9, marginTop: 1 },
+  positionCard: { paddingHorizontal: 16, paddingVertical: 15 },
   positionTop: { alignItems: 'center', flexDirection: 'row', gap: 9 },
   positionIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: cardSurface.solidSoft,
     borderRadius: 10,
     height: 30,
     justifyContent: 'center',
@@ -379,12 +384,12 @@ const styles = StyleSheet.create({
   },
   positionName: { flex: 1 },
   positionTitle: {
-    color: colors.text,
+    color: cardSurface.solidText,
     fontFamily: fonts.bodySemi,
     fontSize: 13,
   },
   positionUnits: {
-    color: colors.textFaint,
+    color: cardSurface.solidMuted,
     fontFamily: fonts.body,
     fontSize: 10,
     marginTop: 1,
@@ -395,18 +400,18 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   statLabel: {
-    color: colors.textFaint,
+    color: cardSurface.solidMuted,
     fontFamily: fonts.bodySemi,
     fontSize: 7,
     letterSpacing: 1,
   },
   statValue: {
-    color: colors.text,
+    color: cardSurface.solidText,
     fontFamily: fonts.displayMedium,
     fontSize: 15,
     marginTop: 2,
   },
-  statPositive: { color: colors.positive },
+  statPositive: { color: cardSurface.solidProfit },
   noteRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -414,37 +419,34 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   noteText: {
-    color: colors.riskMed,
+    color: cardSurface.solidRiskMedium,
     fontFamily: fonts.body,
     fontSize: 9,
   },
   barTrack: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     borderRadius: 999,
     height: 4,
     marginTop: 10,
     overflow: 'hidden',
   },
-  barFill: { borderRadius: 999, height: 4 },
+  barFill: { backgroundColor: 'rgba(255,255,255,0.72)', borderRadius: 999, height: 4 },
   idleCard: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderColor: colors.line,
-    borderRadius: 18,
-    borderWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 15,
   },
-  idleTitle: { color: colors.text, fontFamily: fonts.bodySemi, fontSize: 13 },
-  idleSub: { color: colors.textFaint, fontFamily: fonts.body, fontSize: 10, marginTop: 2 },
+  idleTitle: { color: cardSurface.solidText, fontFamily: fonts.bodySemi, fontSize: 13 },
+  idleSub: { color: cardSurface.solidMuted, fontFamily: fonts.body, fontSize: 10, marginTop: 2 },
   idleBadge: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: cardSurface.solidSoft,
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 6,
   },
-  idleBadgeText: { color: colors.textDim, fontFamily: fonts.bodySemi, fontSize: 11 },
+  idleBadgeText: { color: cardSurface.solidText, fontFamily: fonts.bodySemi, fontSize: 11 },
   footnote: {
     color: colors.textFaint,
     fontFamily: fonts.body,

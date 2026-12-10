@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 21, letterSpacing: -0.3 },
   close: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 999,
     height: 32,
     justifyContent: 'center',
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   tileLabel: { color: colors.textFaint, fontFamily: fonts.bodySemi, fontSize: 8, letterSpacing: 1 },
   tileAmount: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 15 },
   rows: {
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 14,
     borderWidth: 1,

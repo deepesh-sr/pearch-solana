@@ -59,13 +59,13 @@ data/                    API mapping + demo fallback
 
 ## Design rules (locked)
 
-- Size by expected **USD/year**, 6 equal squares in a 2x3 grid. High risk never gets `TOP`.
+- Full-width rectangle cards, ranked by expected **USD/year**. The top card gets `TOP OPPORTUNITY`.
+- APY lives in the circular badge on each card; the badge also opens the swap preview.
 - Notional chips $100 / $1k / $10k before wallet connect. Base is USDC.
-- Green profit number, spider-red loss number, section hue for card identity.
+- Mint profit number, salmon loss number. Blue cards on a light cloudy background.
 - One primary action per card; detail is a bottom sheet, no extra pages.
-- Section hues: lending teal · staking violet · LP blue · RWA rose.
-- Dark base, fluid gradients, WCAG AA contrast, never color-only risk.
-- 3 tabs max. No left nav. Portrait only.
+- WCAG AA contrast, never color-only risk.
+- 4 tabs: Radar, Market, Positions, Profile. No left nav. Portrait only.
 
 ## Notes
 

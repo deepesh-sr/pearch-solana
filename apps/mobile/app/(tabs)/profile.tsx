@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useState } from 'react'
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { GradientButton } from '@/components/ui/gradient-button'
@@ -86,21 +85,13 @@ export default function ProfileScreen() {
             <Text style={styles.title}>Profile</Text>
           </View>
 
-          <LinearGradient
-            colors={['rgba(94,234,212,0.18)', 'rgba(167,139,250,0.14)', 'rgba(15,22,32,0.96)']}
-            end={{ x: 1, y: 1 }}
-            start={{ x: 0, y: 0 }}
-            style={styles.profileCard}
-          >
+          <View style={styles.profileCard}>
             <View style={styles.avatarRing}>
-              <LinearGradient
-                colors={['#5EEAD4', '#7DD3FC', '#A78BFA']}
-                end={{ x: 1, y: 1 }}
-                start={{ x: 0, y: 0 }}
+              <Image
+                accessibilityLabel="Pearch logo"
+                source={require('../../assets/images/logo-circle.png')}
                 style={styles.avatar}
-              >
-                <Text style={styles.avatarText}>P</Text>
-              </LinearGradient>
+              />
             </View>
             <View style={styles.profileText}>
               <Text style={styles.profileName}>{account ? 'Connected' : 'Demo explorer'}</Text>
@@ -114,7 +105,7 @@ export default function ProfileScreen() {
                 <Text style={styles.connectedText}>LIVE</Text>
               </View>
             ) : null}
-          </LinearGradient>
+          </View>
 
           <GradientButton
             icon={account ? 'log-out-outline' : 'wallet-outline'}
@@ -138,8 +129,8 @@ export default function ProfileScreen() {
                 right={
                   <Switch
                     onValueChange={setAlerts}
-                    thumbColor={alerts ? colors.positive : colors.textFaint}
-                    trackColor={{ false: 'rgba(255,255,255,0.12)', true: 'rgba(94,234,212,0.32)' }}
+                    thumbColor={alerts ? '#4460EE' : colors.textFaint}
+                    trackColor={{ false: 'rgba(12,30,60,0.12)', true: 'rgba(68,96,238,0.28)' }}
                     value={alerts}
                   />
                 }
@@ -167,8 +158,8 @@ export default function ProfileScreen() {
                 right={
                   <Switch
                     onValueChange={setDemoMode}
-                    thumbColor={demoMode ? colors.riskMed : colors.textFaint}
-                    trackColor={{ false: 'rgba(255,255,255,0.12)', true: 'rgba(251,191,36,0.30)' }}
+                    thumbColor={demoMode ? '#D97706' : colors.textFaint}
+                    trackColor={{ false: 'rgba(12,30,60,0.12)', true: 'rgba(251,191,36,0.30)' }}
                     value={demoMode}
                   />
                 }
@@ -224,7 +215,8 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     alignItems: 'center',
-    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
     borderRadius: 24,
     borderWidth: 1,
     flexDirection: 'row',
@@ -232,30 +224,22 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   avatarRing: {
-    backgroundColor: 'rgba(6,8,12,0.55)',
+    backgroundColor: '#FFFFFF',
     borderRadius: 999,
     padding: 3,
   },
   avatar: {
-    alignItems: 'center',
-    borderRadius: 999,
+    borderRadius: 24,
     height: 48,
-    justifyContent: 'center',
     width: 48,
-  },
-  avatarText: {
-    color: '#061018',
-    fontFamily: fonts.display,
-    fontSize: 24,
-    marginTop: -1,
   },
   profileText: { flex: 1 },
   profileName: { color: colors.text, fontFamily: fonts.displaySemi, fontSize: 17 },
   profileSub: { color: colors.textDim, fontFamily: fonts.body, fontSize: 11, marginTop: 2 },
   connectedBadge: {
     alignItems: 'center',
-    backgroundColor: 'rgba(94,234,212,0.10)',
-    borderColor: 'rgba(94,234,212,0.28)',
+    backgroundColor: 'rgba(68,96,238,0.10)',
+    borderColor: 'rgba(68,96,238,0.26)',
     borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
@@ -263,8 +247,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
-  connectedDot: { backgroundColor: colors.positive, borderRadius: 999, height: 5, width: 5 },
-  connectedText: { color: colors.positive, fontFamily: fonts.bodySemi, fontSize: 8, letterSpacing: 0.8 },
+  connectedDot: { backgroundColor: '#2E4BD8', borderRadius: 999, height: 5, width: 5 },
+  connectedText: { color: '#2E4BD8', fontFamily: fonts.bodySemi, fontSize: 8, letterSpacing: 0.8 },
   walletHint: {
     color: colors.textFaint,
     fontFamily: fonts.body,
@@ -281,7 +265,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   groupBody: {
-    backgroundColor: 'rgba(255,255,255,0.035)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 20,
     borderWidth: 1,
@@ -296,7 +280,7 @@ const styles = StyleSheet.create({
   },
   rowIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 9,
     height: 28,
     justifyContent: 'center',
@@ -307,21 +291,21 @@ const styles = StyleSheet.create({
   rowValue: { color: colors.textDim, fontFamily: fonts.body, fontSize: 11 },
   pressed: { opacity: 0.72 },
   testButton: {
-    backgroundColor: 'rgba(94,234,212,0.10)',
-    borderColor: 'rgba(94,234,212,0.28)',
+    backgroundColor: 'rgba(68,96,238,0.10)',
+    borderColor: 'rgba(68,96,238,0.26)',
     borderRadius: 999,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   testButtonText: {
-    color: colors.positive,
+    color: '#2E4BD8',
     fontFamily: fonts.bodySemi,
     fontSize: 10,
   },
   divider: { backgroundColor: colors.line, height: 1, marginLeft: 52 },
   legal: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: colors.surface,
     borderColor: colors.line,
     borderRadius: 18,
     borderWidth: 1,

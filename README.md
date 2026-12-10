@@ -40,7 +40,7 @@ Mobile phases: `../milestone-mobile.md` · design system in `apps/mobile/theme/t
 
 ## Data sources
 
-CoinGecko (prices, OHLCV, insights, wallet PnL) · Kamino + MarginFi (lending rates) ·
+CoinGecko (prices, OHLCV, insights, wallet PnL) · Kamino + MarginFi + Jupiter Lend (lending rates) ·
 Marinade / Jito / Sanctum (LST rates) · Jupiter (swap quotes + txs) · Solana RPC (`simulateTransaction`).
 **All API keys live on the backend only — never in the APK.**
 
@@ -53,6 +53,13 @@ Wallet connection uses **Solflare / Phantom / Seed Vault** (any MWA wallet). No 
 |---|---|---|---|
 | ![Radar](screenshots/01-radar.png) | ![Detail](screenshots/02-detail-sheet.png) | ![Positions](screenshots/03-positions.png) | ![Profile](screenshots/04-profile.png) |
 
+The **Market** tab uses CoinGecko for SOL price, 30d volatility and max drawdown, LST prices in SOL, and long-tail RWA lanes (RWA, T-Bills, Credit) with price, market cap and volume. It does not show APY unless the issuer publishes a verified on-chain yield.
+
+Every card sheet shows **exit route, exit cost, break-even days, and 30-day scenarios** (base year, rate drop 100 bps, exit after fees), so the user can see whether a long-tail yield survives the way out.
+
+Market: `screenshots/10-market.png`.
+Long tail / RWA: `screenshots/11-rwa.png`.
+Exit and scenarios: `screenshots/05-scenarios.png`.
 Swap preview: `screenshots/06-swap-preview.png` (sample wallet, simulation passed).
 Seeker SKR bonus: `screenshots/07-seeker-skr.png`.
 Local alert + deep link: `screenshots/08-alert.png` and `screenshots/09-alert-open.png`.
