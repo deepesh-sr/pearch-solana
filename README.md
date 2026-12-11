@@ -6,7 +6,7 @@ Built for the **Long Tail hackathon** (CoinGecko API × Superteam, Dec 2026), **
 
 Native Android app (Expo + React Native, not a wrapped web app). Non-custodial. No profit promises. Risk is on every card. CoinGecko data is credited in the app.
 
-**Demo video:** `<add YouTube / Loom / X link here>`
+**Demo video:** [Pearch demo, 2 minutes](https://www.youtube.com/watch?v=DvYoo2DsfwY)
 
 **Android APK:** [Pearch-1.0.0.apk](https://github.com/deepesh-sr/pearch-solana/releases/download/v1.0.0/Pearch-1.0.0.apk) (install on a Seeker, any Android phone, or an emulator)
 
