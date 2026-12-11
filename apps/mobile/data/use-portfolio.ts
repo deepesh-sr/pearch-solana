@@ -25,7 +25,7 @@ export function usePortfolio(address?: string) {
         clearTimeout(timer)
       }
     },
-    staleTime: 60_000,
+    staleTime: 15_000,
     retry: 1,
   })
 }

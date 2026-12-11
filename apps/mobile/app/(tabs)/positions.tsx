@@ -1,5 +1,15 @@
 import { Ionicons } from '@expo/vector-icons'
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useFocusEffect } from 'expo-router'
+import { useCallback } from 'react'
+import {
+  ActivityIndicator,
+  Linking,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AuroraBackground } from '@/components/ui/aurora-background'
 import { SolidCard } from '@/components/ui/solid-card'
@@ -76,8 +86,15 @@ const formatBalance = (value: number): string => {
 
 export default function PositionsScreen() {
   const { account } = useSeekerWallet()
-  const { data: portfolioData, isLoading } = usePortfolio(account?.address)
+  const { data: portfolioData, isLoading, refetch, isRefetching } = usePortfolio(account?.address)
   const portfolio = portfolioData?.portfolio
+  // A swap can land while this tab is already mounted. Refresh on every focus
+  // so the holdings list is never a stale snapshot.
+  useFocusEffect(
+    useCallback(() => {
+      if (account?.address) void refetch()
+    }, [account?.address, refetch]),
+  )
   // Demo numbers exist only for the not-connected state. A connected wallet must
   // never be shown balances or positions it does not own.
   const liveMode = Boolean(account)
@@ -89,7 +106,17 @@ export default function PositionsScreen() {
     <View style={styles.root}>
       <AuroraBackground />
       <SafeAreaView edges={['top']} style={styles.safe}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          refreshControl={
+            <RefreshControl
+              onRefresh={() => void refetch()}
+              refreshing={Boolean(account) && isRefetching}
+              tintColor={colors.textDim}
+            />
+          }
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.header}>
             <View>
               <Text style={styles.eyebrow}>YOUR MONEY</Text>
