@@ -8,6 +8,8 @@ Native Android app (Expo + React Native, not a wrapped web app). Non-custodial. 
 
 **Demo video:** `<add YouTube / Loom / X link here>`
 
+**Android APK:** `<add GitHub Release link here>` (install on a Seeker, any Android phone, or an emulator)
+
 ---
 
 ## What it does
@@ -55,14 +57,17 @@ Attribution follows the CoinGecko guide: "Powered by CoinGecko" beside the logo 
 
 ---
 
-## How Solana is used
+## How Solana Mobile is used
 
+- **Native Android app:** Expo + React Native, built with the Solana Mobile template. Not a wrapped web app, not a PWA.
 - **Wallet connect:** Mobile Wallet Adapter (MWA). Works with Solflare, Phantom, Seed Vault and any MWA wallet. No keys in the app.
+- **Seeker extras:** SKR price and a SKR staking card, tagged as paid in SKR and inflation funded, not USD yield.
 - **Execution:** the backend builds a real Jupiter swap transaction; the user's wallet signs and sends it. Pearch is non-custodial.
 - **Simulation:** every transaction is simulated through Solana RPC `simulateTransaction` before the wallet opens, and the result is shown as balance changes.
 - **Preflight:** the backend checks SOL for fees and the spend token balance before building, so the wallet is not opened for a swap that cannot land.
 - **Receipt recovery:** if the wallet closes before returning the signature, the backend looks up recent transactions and the app reports the real on-chain result instead of a false error.
 - **On-chain reads:** SOL balance, token accounts and transaction receipts come from Solana RPC.
+- **Phone first:** the loop is built for a phone: a notification lands, you tap it, the exact card opens, you review the cost, and your wallet signs. Alerts are local and work without a server push.
 
 Verified end to end on mainnet with a $1 USDC to INF swap signed in Solflare.
 
