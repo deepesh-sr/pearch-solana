@@ -8,7 +8,7 @@ Native Android app (Expo + React Native, not a wrapped web app). Non-custodial. 
 
 **Demo video:** `<add YouTube / Loom / X link here>`
 
-**Android APK:** `<add GitHub Release link here>` (install on a Seeker, any Android phone, or an emulator)
+**Android APK:** [Pearch-1.0.0.apk](https://github.com/deepesh-sr/pearch-solana/releases/download/v1.0.0/Pearch-1.0.0.apk) (install on a Seeker, any Android phone, or an emulator)
 
 ---
 
