@@ -30,11 +30,11 @@ The loop is **watch → alert → explain → simulate → sign**. Pearch never 
 
 ## Screenshots
 
-| Radar | Detail sheet | Positions | Market |
+| Radar | Detail sheet | Positions | Staking |
 |---|---|---|---|
-| ![Radar](screenshots/01-radar.png) | ![Detail](screenshots/02-detail-sheet.png) | ![Positions](screenshots/03-positions.png) | ![Market](screenshots/10-market.png) |
+| ![Radar](screenshots/01-radar.png) | ![Detail](screenshots/02-detail-sheet.png) | ![Positions](screenshots/03-positions.png) | ![Staking](screenshots/12-staking.png) |
 
-More: `screenshots/05-scenarios.png` (exit and scenarios), `screenshots/06-swap-preview.png` (simulation passed), `screenshots/07-seeker-skr.png` (SKR bonus), `screenshots/08-alert.png` and `screenshots/09-alert-open.png` (local alert and deep link), `screenshots/11-rwa.png` (RWA lanes).
+More: `screenshots/05-scenarios.png` (exit and scenarios), `screenshots/06-swap-preview.png` (simulation passed), `screenshots/07-seeker-skr.png` (SKR bonus), `screenshots/08-alert.png` and `screenshots/09-alert-open.png` (local alert and deep link), `screenshots/10-market.png` (Market), `screenshots/11-rwa.png` (RWA lanes).
 
 ---
 
