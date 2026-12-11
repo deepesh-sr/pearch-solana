@@ -1,0 +1,13 @@
+# better-sqlite3 needs a prebuilt binary or a C++ toolchain.
+# Pin Node 22 (has prebuilds) and install Python + build tools as a fallback.
+[phases.setup]
+nixPkgs = ["python3", "gcc", "gnumake", "nodejs_22"]
+
+[phases.install]
+cmds = ["npm ci"]
+
+[phases.build]
+cmds = ["npm run build"]
+
+[start]
+cmd = "node apps/backend/dist/index.js"
